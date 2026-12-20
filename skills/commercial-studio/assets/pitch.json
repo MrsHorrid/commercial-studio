@@ -1,0 +1,124 @@
+{
+  "title": "Which door?",
+  "version": "exercise-01",
+  "exercise": true,
+  "status": "Fictional training fixture. All observations below are test inputs, never evidence for a real release.",
+  "phase": "concept",
+  "viewer": "A touring musician watching on a phone before load-in.",
+  "promise": "Check the latest room assignment before unloading.",
+  "fps": 25,
+  "frames": 300,
+  "a": {
+    "name": "Control"
+  },
+  "b": {
+    "name": "Candidate"
+  },
+  "sources": {
+    "log": "Synthetic fixture only. Example recording of one event in a stage manager's schedule."
+  },
+  "direction": {
+    "goal": "sales",
+    "product": "Set List (fictional schedule app)",
+    "action": "Open today's changes before unloading.",
+    "before": "The printed call sheet says room B.",
+    "discovery": "An update in the app moves this band from B to D.",
+    "after": "Wheel the cases to room D.",
+    "removal": "breaks",
+    "loss": "The paper, cases and doorway only say B. D is unknowable until the roster changes.",
+    "evidence": [
+      "room reassigned"
+    ],
+    "effect": 171,
+    "solved_at": 116,
+    "chosen": "Wrong door",
+    "routes": [
+      {
+        "name": "Wrong door",
+        "mechanism": "A stagehand holds a case at the door until the new assignment appears.",
+        "reason": "A single visible letter decides where the case goes."
+      },
+      {
+        "name": "Rewind",
+        "mechanism": "Unloading runs in reverse until the printed sheet is checked.",
+        "reason": "The undo gag could imply that the app fixes physical mistakes."
+      },
+      {
+        "name": "Two crews",
+        "mechanism": "Follow teams using the printed and updated versions side by side.",
+        "reason": "The second phone is too small in portrait."
+      }
+    ],
+    "voice": false,
+    "generated": false,
+    "reference": false,
+    "reviews": {
+      "premise": {
+        "status": "keep",
+        "by": "self",
+        "frame": 126,
+        "observation": "In the paper test the destination could not be inferred from the setup alone."
+      }
+    }
+  },
+  "beats": [
+    {
+      "start": 0,
+      "end": 64,
+      "name": "Printed sheet",
+      "role": "hook",
+      "basis": "illustration",
+      "picture": "A heavy case stops by door B beside a call sheet marked B.",
+      "sound": "Wheels on concrete, then a squeak.",
+      "decision": "test",
+      "test": "Which door do you expect?"
+    },
+    {
+      "start": 64,
+      "end": 158,
+      "name": "Latest assignment",
+      "role": "demo",
+      "basis": "recorded",
+      "source": "log",
+      "shows": [
+        "room reassigned"
+      ],
+      "observed": 116,
+      "witness": "Fictional fixture log 00:02–00:05. The same event changes rooms from B to D. No time savings are claimed.",
+      "picture": "The name stays fixed. Open the update and hold the B to D change.",
+      "sound": "Wheels stop. D appears in the quiet.",
+      "join": "Keep the printed B aligned with the original room in the app.",
+      "decision": "test",
+      "test": "Which room is current?",
+      "settled": 116,
+      "read": 37
+    },
+    {
+      "start": 158,
+      "end": 242,
+      "name": "The turn",
+      "role": "payoff",
+      "basis": "illustration",
+      "picture": "The case turns into D. A rehearsal starts.",
+      "sound": "The wheel squeak becomes the first guitar note.",
+      "join": "The letter D stays put through the cut to the physical door.",
+      "needs": [
+        "room reassigned"
+      ],
+      "decision": "test",
+      "test": "What made the crew change direction?"
+    },
+    {
+      "start": 242,
+      "end": 300,
+      "name": "Today's changes",
+      "role": "action",
+      "basis": "illustration",
+      "picture": "Check today's changes. Set List.",
+      "sound": "Let the last chord ring.",
+      "join": "The red door label becomes the app wordmark.",
+      "decision": "open",
+      "test": "What should you open before load-in?"
+    }
+  ]
+}

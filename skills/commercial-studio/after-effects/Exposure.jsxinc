@@ -1,0 +1,119 @@
+// Include inside a function. No work is performed until a helper is called.
+// Geometry is in square comp pixels. Frame indices are relative to comp start.
+var Exposure = (function () {
+    function need(ok, msg) { if (!ok) throw Error(msg); }
+    function num(x) { return typeof x==="number" && isFinite(x); }
+    function frame(x) { return num(x) && x===Math.floor(x) && x>=0; }
+    function count(c) { return Math.round(c.duration/c.frameDuration); }
+    function verifyClock(c) {
+        need(c && num(c.frameDuration) && c.frameDuration>0 && count(c)>0,"Choose a timed composition.");
+    }
+    function linear(p,times,values) {
+        // Deleting the last time-remap key disables the property in AE.
+        // Install the desired times first, then remove only unwanted defaults.
+        var k,i,keep;
+        for(k=0;k<times.length;k++) p.setValueAtTime(times[k],values[k]);
+        if(p.numKeys>times.length) {
+            for(i=p.numKeys;i>0;i--) {
+                keep=false;
+                for(k=0;k<times.length;k++) if(Math.abs(p.keyTime(i)-times[k])<1e-6) {keep=true;break;}
+                if(!keep)p.removeKey(i);
+            }
+        }
+        need(p.numKeys===times.length,"Key timing did not match the composition.");
+        for(i=1;i<=p.numKeys;i++) {
+            if(p.isSpatial) {
+                p.setSpatialContinuousAtKey(i,false);
+                p.setSpatialAutoBezierAtKey(i,false);
+                var zero=p.value.length===3?[0,0,0]:[0,0];
+                p.setSpatialTangentsAtKey(i,zero,zero);
+            }
+            p.setInterpolationTypeAtKey(i,KeyframeInterpolationType.LINEAR,KeyframeInterpolationType.LINEAR);
+        }
+    }
+    // 'release' is the last display of the held source frame.
+    function timing(c,source,start,release,stop,index) {
+        verifyClock(c);
+        need(source && source.hasVideo && !source.footageMissing &&
+             !(source.mainSource && source.mainSource.isStill),"A timed video or precomposition is required.");
+        verifyClock(source);
+        need(Math.abs(c.frameDuration-source.frameDuration)<1e-8,
+             "Conform the source to the master frame rate first.");
+        need(frame(start)&&frame(release)&&frame(stop)&&frame(index)&&start<=release&&
+             release+1<stop&&stop<=count(c),"Allow room in the comp for at least one frame of motion.");
+        var last=index+stop-1-release;
+        need(last<count(source),"Insufficient moving frames after the selected exposure.");
+        var f=c.frameDuration,s=source.frameDuration;
+        var t=[release*f,(stop-1)*f],v=[index*s,last*s];
+        if(start<release) { t.unshift(start*f);v.unshift(index*s); }
+        return {times:t,values:v,first:index,last:last};
+    }
+    function hold(c,source,start,release,stop,index) {
+        var law=timing(c,source,start,release,stop,index);
+        need(c!==source,"Choose a different source comp.");
+        var layer=c.layers.add(source);
+        try {
+            layer.name="Hold  /  "+source.name+"  /  "+index;
+            need(layer.canSetTimeRemapEnabled,"Cannot remap this source.");
+            layer.timeRemapEnabled=true;
+            layer.inPoint=start*c.frameDuration;
+            layer.outPoint=stop*c.frameDuration;
+            linear(layer.property("ADBE Time Remapping"),law.times,law.values);
+            if(layer.hasAudio) layer.audioEnabled=false;
+            layer.motionBlur=false;
+            return layer;
+        } catch(err) {layer.remove();throw err;}
+    }
+    // Input rows [frame,centerX,centerY,diameterX,diameterY,clockwiseDegrees].
+    function geometry(c,rows) {
+        verifyClock(c);
+        need(c.pixelAspect===1,"Use square pixels or convert the tracking samples first.");
+        need(rows && rows.length>=2,"Provide at least two aperture measurements.");
+        var t=[],p=[],s=[],r=[],prev=-1;
+        for(var i=0;i<rows.length;i++) {
+            var x=rows[i];
+            need(x && x.length===6&&frame(x[0])&&x[0]>prev&&x[0]<count(c),"Invalid frame at aperture row "+i+".");
+            need(num(x[1])&&num(x[2])&&num(x[3])&&num(x[4])&&num(x[5])&&x[3]>=0&&x[4]>=0,
+                 "Invalid geometry at aperture row "+i+".");
+            t.push(x[0]*c.frameDuration);
+            p.push([x[1],x[2]]);s.push([x[3],x[4]]);r.push(x[5]);prev=x[0];
+        }
+        return {times:t,positions:p,sizes:s,angles:r};
+    }
+    // Diameter needed to reach the farthest output corner, plus a small overscan.
+    function cover(c,x,y,margin) {
+        if(margin===undefined)margin=3;
+        need(num(x)&&num(y)&&num(margin)&&margin>=0&&c.width>0&&c.height>0,"Invalid coverage geometry.");
+        var a=Math.max(Math.abs(x),Math.abs(c.width-x));
+        var b=Math.max(Math.abs(y),Math.abs(c.height-y));
+        return 2*(Math.sqrt(a*a+b*b)+margin);
+    }
+    function aperture(c,subject,rows,blur) {
+        var g=geometry(c,rows);
+        need(subject && subject.containingComp===c && subject.hasVideo && !subject.locked &&
+             !subject.hasTrackMatte && !subject.isTrackMatte,"Choose an unmasked, unlocked picture layer in this comp.");
+        need(typeof subject.setTrackMatte!=="undefined","Use After Effects 23 or newer.");
+        need(g.times[0]>=subject.inPoint-1e-6&&g.times[g.times.length-1]<subject.outPoint,
+             "Aperture samples must fit inside the layer.");
+        var m=c.layers.addShape();
+        try {
+            m.name="Aperture  /  "+subject.name;
+            m.inPoint=subject.inPoint;m.outPoint=subject.outPoint;
+            m.moveBefore(subject);
+            m.motionBlur=blur!==false;
+            var tr=m.transform;
+            if(tr.position.isSeparationLeader&&tr.position.dimensionsSeparated)tr.position.dimensionsSeparated=false;
+            tr.anchorPoint.setValue([0,0]);
+            var root=m.property("ADBE Root Vectors Group");
+            var group=root.addProperty("ADBE Vector Group").property("ADBE Vectors Group");
+            var iris=group.addProperty("ADBE Vector Shape - Ellipse");
+            linear(iris.property("ADBE Vector Ellipse Size"),g.times,g.sizes);
+            group.addProperty("ADBE Vector Graphic - Fill").property("ADBE Vector Fill Color").setValue([1,1,1]);
+            linear(tr.position,g.times,g.positions);
+            linear(tr.property("ADBE Rotate Z"),g.times,g.angles);
+            subject.setTrackMatte(m,TrackMatteType.ALPHA);
+            return m;
+        } catch(err) {m.remove();throw err;}
+    }
+    return {timing:timing,hold:hold,geometry:geometry,cover:cover,aperture:aperture};
+}());

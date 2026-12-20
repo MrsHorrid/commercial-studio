@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commercial Studio · Listening room</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101113;color:#f7f3ea;font:16px/1.5 system-ui,sans-serif}
+main{width:min(860px,92vw);margin:6vh auto}header,section,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #3c3c3d;justify-content:space-between;padding-bottom:16px}
+span,small{font:13px/1.5 Consolas,monospace;color:#bec1c4}header b{letter-spacing:-.035em}
+h1{font:normal clamp(30px,4vw,48px)/1.16 Georgia,serif;letter-spacing:-.03em;max-width:31ch;margin:40px 0 25px}
+article{flex:1 1 250px;background:#1a1c1f;padding:22px;border-radius:9px}
+article>div{display:flex;align-items:center;justify-content:space-between}
+article strong{font:36px/1 Georgia,serif}
+button{padding:10px 15px;background:#24272b;color:#f6f5ee;border:1px solid #45464a;border-radius:6px;cursor:pointer;font:500 14px system-ui}
+button:disabled{opacity:.48;cursor:default}button:focus-visible,textarea:focus-visible{outline:2px solid #ffd6a5}
+button[aria-pressed=true],button:hover:enabled{background:#fee9d6;color:#18181a}
+progress{width:100%;height:6px;margin:24px 0 14px;accent-color:#ffab73}
+h2{font-size:16px;font-weight:500;margin:26px 0 12px}
+textarea{font:15px/1.45 system-ui;display:block;width:100%;background:#141618;border:1px solid #45464a;border-radius:6px;resize:vertical;padding:14px;margin:17px 0}
+#show{background:#ffab73;color:#121212;border-color:#ffab73}
+p{font-size:14px;color:#c4c5cc}output{display:block;margin-top:15px;white-space:pre-wrap;color:#a0e6d2;overflow-wrap:anywhere}
+</style>
+<main><header><b>Commercial Studio &nbsp; / &nbsp; Listening room</b><span id="target"></span></header>
+<h1 id="q"></h1>
+<section id="clips"></section>
+<h2>Which performance earns its place?</h2>
+<div class="actions" id="options"><button>Take A</button><button>Take B</button><button>Too close</button><button>Neither</button></div>
+<textarea id="why" aria-label="Reason" rows="3" placeholder="Name a specific word, musical change or pause that affected your choice."></textarea>
+<div class="actions"><button id="show" disabled>Reveal sources</button><small id="hint" role="status">Listen to both excerpts to the end.</small></div>
+<output id="result"></output>
+<p>Playback only. Both clips use a fixed gain reduction where needed. Browser timing and loudness matching are approximate. Confirm the chosen take against picture. Notes stay in this tab.</p>
+</main>
+<script>
+const data=/*AUDITION*/null;
+const $=id=>document.getElementById(id), heard=new Set(),tracks=[];
+let chosen='',playing=-1,revealed=false;
+$('target').textContent='Matched at '+data.target.toFixed(1)+' LUFS';
+$('q').textContent=data.question;
+function state(){
+ const ready=heard.size===2 && !!chosen && !!$('why').value.trim();
+ $('show').disabled=!ready||revealed;
+ $('hint').textContent=revealed?'Source names revealed.':heard.size<2?'Listen to both excerpts to the end.':!chosen?'Choose a take or verdict.':!ready?'Record a reason for your choice.':'Ready to compare.';
+}
+function finish(){
+ for(const t of tracks){t.audio.pause();t.button.textContent='Play '+t.letter}
+ playing=-1;
+}
+function draw(){
+ const t=tracks[playing];if(!t||t.audio.seeking)return;
+ const n=t.audio.currentTime-t.clip.start;t.meter.value=Math.max(0,n);
+ if(t.audio.ended||t.audio.currentTime>=t.clip.end-.006){t.meter.value=t.meter.max;heard.add(playing);t.badge.textContent='Listened';finish();state()}
+}
+data.clips.forEach((clip,i)=>{
+ const audio=new Audio(),el=document.createElement('article'),letter='AB'[i];
+ el.innerHTML='<div><strong>'+letter+'</strong><small>Ready</small></div><progress max="1" value="0" aria-label="Take '+letter+'"></progress><div><button>Play '+letter+'</button><span></span></div>';
+ const button=el.querySelector('button'),meter=el.querySelector('progress'),badge=el.querySelector('small');
+ meter.max=clip.end-clip.start;
+ el.querySelector('span').textContent=meter.max.toFixed(2)+' s';
+ tracks.push({audio,button,meter,badge,letter,clip});$('clips').append(el);
+ audio.preload='auto';audio.src=clip.src;audio.volume=clip.gain;
+ if(Math.abs(audio.volume-clip.gain)>.005){badge.textContent='Gain unsupported';button.disabled=true}
+ function error(){if(playing===i)finish();badge.textContent='Check local source';button.disabled=true}
+ audio.onerror=error;audio.onended=draw;audio.ontimeupdate=draw;
+ button.onclick=()=>{
+   const stopping=playing===i;finish();if(stopping)return;
+   playing=i;meter.value=0;audio.currentTime=clip.start;
+   button.textContent='Stop';audio.play().catch(e=>{if(e.name!=='AbortError'&&playing===i)error()})
+ };
+});
+setInterval(draw,16);
+for(const b of $('options').children)b.onclick=()=>{
+ chosen=b.textContent;
+ for(const x of $('options').children)x.setAttribute('aria-pressed',x===b);
+ state();
+};
+$('why').oninput=state;
+$('show').onclick=()=>{
+ revealed=true;finish();
+ $('result').textContent=tracks.map(({clip,letter})=>letter+'   '+clip.name+'   ·   '+clip.start+'–'+clip.end+' s   ·   '+clip.lufs.toFixed(1)+' LUFS').join('\n')+'\n\n'+chosen+' — '+$('why').value.trim();
+ for(const b of $('options').children)b.disabled=true;
+ $('why').readOnly=true;state();
+};
+</script></html>

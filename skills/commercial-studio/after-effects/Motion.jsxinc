@@ -1,0 +1,251 @@
+// ES3 for After Effects. Include Studio.jsxinc first inside your own function.
+// All public constructors add new comps or new layers. No save or render calls.
+var StudioMotion = (function () {
+    function ensure(ok, msg) { if (!ok) throw Error(msg); }
+    function num(x) { return typeof x === "number" && isFinite(x); }
+    function whole(x) { return num(x) && x === Math.floor(x); }
+    function point(p, count) {
+        if (!p || p.length !== count) return false;
+        for (var i=0; i<count; ++i) if (!num(p[i])) return false;
+        return true;
+    }
+    function span(x) { return point(x,3) && x[2]>0; }
+    function option(x, fallback) { return x === undefined ? fallback : x; }
+    function format(o) {
+        ensure(o && whole(o.w) && whole(o.h) && o.w>=4 && o.h>=4 && o.w<=30000 && o.h<=30000,
+               "Use positive whole pixel dimensions up to 30000.");
+        ensure(whole(o.n) && o.n>=2 && o.n<=1800 && num(o.fps) && o.fps>=1 && o.fps<=99,
+               "Use a 2 to 1800 frame shot, between 1 and 99 fps.");
+    }
+    // Cubic Hermite interpolation with tangents in units per FRAME.
+    function curve(a,b,u,v,frames,t) {
+        ensure(point(a,3)&&point(b,3)&&point(u,3)&&point(v,3)&&
+            num(frames)&&frames>0&&num(t)&&t>=0&&t<=frames, "Check curve and time span.");
+        var s=t/frames, h=s*s*(3-2*s), j=s*(s-1)*(s-1)*frames,k=s*s*(s-1)*frames;
+        var out=[],i;
+        for(i=0;i<3;i++)out[i]=a[i]*(1-h)+b[i]*h+u[i]*j+v[i]*k;
+        return out;
+    }
+    function shift(p,v,t) { return [p[0]+v[0]*t,p[1]+v[1]*t,p[2]+v[2]*t]; }
+    function path(o) {
+        format(o);
+        var f, s, z=[0,0,0], result=[], cut=o.cut, start=option(o.start,0), end=option(o.end,o.n-1);
+        ensure(whole(cut)&&whole(start)&&whole(end)&&start>=0&&end<o.n&&cut-start>=3&&end-cut>=2,
+               "Allow three frames on either side of the cut after any holds.");
+        ensure(span(o.from)&&span(o.seam)&&span(o.to)&&point(o.speed,3),
+               "Supply [x,y,width] in screen pixels and a three-axis speed per frame.");
+        var l=shift(o.seam,o.speed,-1.5),r=shift(o.seam,o.speed,1.5);
+        for(f=0;f<o.n;f++){
+            if (f<=start) s=o.from;
+            else if (f>=end) s=o.to;
+            else if (f<cut-2) s=curve(o.from,l,z,o.speed,cut-2-start,f-start);
+            else if (f>cut+1) s=curve(r,o.to,o.speed,z,end-cut-1,f-cut-1);
+            else s=shift(o.seam,o.speed,f-cut+.5);
+            ensure(span(s),"The visible width collapses near frame "+f+". Reduce the zoom velocity.");
+            result.push([s[0],s[1],s[2]]);
+        }
+        return result;
+    }
+    // Source measurements are unscaled pixels from top left. One sample per local
+    // output frame, or one static [x,y,width]. No rescaling to hide a broken match.
+    function solve(sw,sh,cw,ch,key,aim) {
+        ensure(span(key)&&span(aim)&&key[0]>=0&&key[0]<=sw&&key[1]>=0&&key[1]<=sh&&
+               num(sw)&&num(sh)&&num(cw)&&num(ch)&&Math.min(sw,sh,cw,ch)>0,"Bad source point or span.");
+        var a=aim[2]/key[2],x=aim[0]+(sw/2-key[0])*a,y=aim[1]+(sh/2-key[1])*a;
+        ensure(num(x)&&num(y)&&a>0&&a<=320, "Transform exceeds usable scale.");
+        return {pos:[x,y],scale:a*100,margin:Math.min(sw*a/2-x,sh*a/2-y,x+sw*a/2-cw,y+sh*a/2-ch)};
+    }
+    function source(src,length,offset) {
+        ensure(src && src.hasVideo && !src.footageMissing && src.pixelAspect===1 && src.width>0 && src.height>0,
+               "Use a linked square-pixel visual or precomp.");
+        ensure(num(offset)&&offset>=0&&((src.mainSource&&src.mainSource.isStill)||src.duration+.000001>=length+offset),
+               "Source is shorter than the requested span including offset.");
+    }
+    function samples(info, a, b, poses, o) {
+        var src=info.source, offset=option(info.offset,0), guard=option(o.guard,2);
+        source(src,(b-a)/o.fps,offset);
+        ensure(guard===false||(num(guard)&&guard>=0),"Set a positive guard or false for an inset.");
+        var fixed=span(info.key), i, row, all=[];
+        ensure(fixed || (info.key&&info.key.length===b-a),"Provide one measured landmark per output frame.");
+        for(i=a;i<b;i++){
+            row=solve(src.width,src.height,o.w,o.h,fixed?info.key:info.key[i-a],poses[i]);
+            ensure(guard===false||row.margin+.0001>=guard,"Frame "+i+" has "+row.margin.toFixed(1)+
+               " px of edge clearance. Reframe the plate or use a deliberate inset.");
+            all.push(row);
+        }
+        return all;
+    }
+    function unsplit(t) {
+        if (t.position.isSeparationLeader && t.position.dimensionsSeparated) t.position.dimensionsSeparated=false;
+    }
+    function vec(prop,v,z) {return prop.value.length===3?[v[0],v[1],z]:[v[0],v[1]];}
+    function linear(p, times, values) {
+        ensure(p.numKeys===0&&!p.expressionEnabled,"Use a new static transform.");
+        p.setValuesAtTimes(times,values);
+        var i, mode=KeyframeInterpolationType.LINEAR,zero;
+        if(p.isSpatial)zero=p.value.length===3?[0,0,0]:[0,0];
+        for(i=1;i<=p.numKeys;i++){
+            p.setInterpolationTypeAtKey(i,mode,mode);
+            if(p.isSpatial){
+                p.setSpatialAutoBezierAtKey(i,false);
+                p.setSpatialContinuousAtKey(i,false);
+                p.setSpatialTangentsAtKey(i,zero,zero);
+            }
+        }
+    }
+    function place(c,info,start,keys) {
+        var src=info.source, l=c.layers.add(src),tr=l.transform,i,t=[],p=[],sc=[];
+        l.name="Match  /  "+src.name;
+        l.startTime=start*c.frameDuration-option(info.offset,0);
+        l.inPoint=start*c.frameDuration;
+        l.outPoint=(start+keys.length)*c.frameDuration;
+        if (src.hasAudio)l.audioEnabled=false;
+        unsplit(tr);
+        tr.anchorPoint.setValue(vec(tr.anchorPoint,[src.width/2,src.height/2],0));
+        for(i=0;i<keys.length;i++){
+            t.push((start+i)*c.frameDuration);
+            p.push(vec(tr.position,keys[i].pos,0));
+            sc.push(vec(tr.scale,[keys[i].scale,keys[i].scale],100));
+        }
+        linear(tr.position,t,p);
+        linear(tr.scale,t,sc);
+        l.motionBlur=true;
+        return l;
+    }
+    function bridge(a,b,o) {
+        var poses=path(o),out=samples(a,0,o.cut,poses,o),inc=samples(b,o.cut,o.n,poses,o);
+        var c=app.project.items.addComp(o.name||"Match cut",o.w,o.h,1,o.n/o.fps,o.fps);
+        c.motionBlur=!!o.blur;
+        place(c,a,0,out);
+        place(c,b,o.cut,inc);
+        Studio.mark(c,o.cut,"First incoming frame. Check eye line, velocity, blur and sound.");
+        if(o.end!==undefined&&o.end<o.n-1)Studio.mark(c,o.end,"Settle");
+        c.time=o.cut*c.frameDuration;
+        return c;
+    }
+    // Keep a forward-looking camera at a fixed focal length. Solve its translation
+    // from [screen x,screen y,projected width] of a world-space horizontal segment.
+    function solveCamera(w,h,zoom,world,spanPx,screen) {
+        ensure(point(world,3)&&num(zoom)&&zoom>0&&num(spanPx)&&spanPx>0&&span(screen),
+               "Check camera inputs.");
+        var d=zoom*spanPx/screen[2];
+        return [world[0]-(screen[0]-w/2)*d/zoom,world[1]-(screen[1]-h/2)*d/zoom,world[2]-d];
+    }
+    function grid(w,h,count,cols,margin,gutter,ratio) {
+        ensure(whole(cols)&&whole(count)&&count>0&&count<=500&&cols>0&&cols<=count&&
+            num(margin)&&margin>=0&&num(gutter)&&gutter>=0&&num(ratio)&&ratio>0&&num(w)&&num(h),"Invalid grid.");
+        var rows=Math.ceil(count/cols),cw=Math.min((w-2*margin-(cols-1)*gutter)/cols,
+            (h-2*margin-(rows-1)*gutter)/rows*ratio),ch=cw/ratio, out=[],i,r,n;
+        ensure(cw>0&&ch>0,"No room left for grid.");
+        for(i=0;i<count;i++){
+            r=Math.floor(i/cols);n=Math.min(cols,count-r*cols);
+            out.push([w/2+(i%cols-(n-1)/2)*(cw+gutter),h/2+(r-(rows-1)/2)*(ch+gutter),cw,ch]);
+        }
+        return out;
+    }
+    function stage(planes,o){
+        format(o);
+        ensure(planes && planes.length>0 && planes.length<=500,"Supply one or more planes.");
+        ensure(span(o.from)&&span(o.to)&&point(o.world,3)&&num(o.span)&&o.span>0&&num(o.zoom)&&o.zoom>0,
+               "Define a reference segment and two screen poses.");
+        var s=option(o.start,0),e=option(o.end,o.n-1),near=1e10,i,j,sh,v,proj,t=[],positions=[],stop=[0,0,0];
+        ensure(whole(s)&&whole(e)&&s>=0&&s<e&&e<o.n,"Choose a move inside the shot.");
+        for(i=0;i<planes.length;i++){
+            sh=planes[i];source(sh.source,o.n/o.fps,option(sh.offset,0));
+            ensure(point(sh.at,3)&&num(sh.width)&&sh.width>0&&sh.width/sh.source.width<=320,"Check plane placement.");
+            near=Math.min(near,sh.at[2]);
+        }
+        for(i=s;i<=e;i++){
+            proj=curve(o.from,o.to,o.inSpeed||stop,o.outSpeed||stop,e-s,i-s);
+            v=solveCamera(o.w,o.h,o.zoom,o.world,o.span,proj);
+            ensure(v[2]<near-1,"The camera would cross a plane.");
+            positions.push(v);
+        }
+        var c=app.project.items.addComp(o.name||"Depth move",o.w,o.h,1,o.n/o.fps,o.fps);
+        c.motionBlur=!!o.blur;
+        var l,src,sc;
+        for(i=0;i<planes.length;i++){
+            sh=planes[i];src=sh.source;l=c.layers.add(src);l.threeDLayer=true;
+            if(src.hasAudio)l.audioEnabled=false;
+            l.startTime=-option(sh.offset,0);l.inPoint=0;l.outPoint=c.duration;
+            l.motionBlur=true;unsplit(l.transform);
+            l.transform.anchorPoint.setValue([src.width/2,src.height/2,0]);
+            sc=100*sh.width/src.width;
+            l.transform.scale.setValue([sc,sc,100]);
+            l.transform.position.setValue(sh.at);
+        }
+        var cam=c.layers.addCamera("Front projection",[o.w/2,o.h/2]);
+        cam.autoOrient=AutoOrientType.NO_AUTO_ORIENT;
+        cam.property("ADBE Camera Options Group").property("ADBE Camera Zoom").setValue(o.zoom);
+        unsplit(cam.transform);
+        for(j=s;j<=e;j++)t.push(j*c.frameDuration);
+        linear(cam.transform.position,t,positions);
+        Studio.mark(c,s,"Move");Studio.mark(c,e,"Read");
+        return c;
+    }
+    // Measured live type. One fixed left or right slot for words of unequal widths.
+    // Every swap is a real source text key. The typographic baseline stays locked.
+    function swap(c,phrases,o) {
+        ensure(c&&phrases&&phrases.length>0&&point(o.baseline,2)&&num(o.width)&&o.width>0&&
+               num(o.size)&&o.size>0&&point(o.color,3),"Specify the slot, size and color.");
+        var i,prev=-1,r,l,p,doc,mx=0,t,a=[],b=[],hi=0,lo=0;
+        for(i=0;i<phrases.length;i++){
+            ensure(whole(phrases[i][0])&&phrases[i][0]>prev&&phrases[i][0]<Studio.frames(c)&&
+                typeof phrases[i][1]==="string"&&/\S/.test(phrases[i][1])&&!/[\r\n]/.test(phrases[i][1]),
+                "Use increasing frames and single-line words or phrases.");
+            prev=phrases[i][0];
+        }
+        l=c.layers.addText(phrases[0][1]);l.name=o.name||"Locked line";
+        unsplit(l.transform);
+        p=l.property("ADBE Text Properties").property("ADBE Text Document");
+        for(i=0;i<phrases.length;i++){
+            t=phrases[i][0]*c.frameDuration;
+            doc=p.value;doc.resetCharStyle();
+            if(o.font)doc.font=o.font;
+            doc.text=phrases[i][1];doc.fontSize=o.size;doc.tracking=option(o.tracking,0);
+            doc.applyStroke=false;doc.applyFill=true;doc.fillColor=o.color;
+            doc.justification=ParagraphJustification.LEFT_JUSTIFY;
+            p.setValueAtTime(t,doc);
+            r=l.sourceRectAtTime(t,false);ensure(r.width>0,"Text has no measurable width.");
+            mx=Math.max(mx,r.width);hi=Math.min(hi,r.top);lo=Math.max(lo,r.top+r.height);
+            a.push(vec(l.transform.anchorPoint,[r.left+(o.right?r.width:0),0],0));
+            b.push(t);
+        }
+        var factor=Math.min(1,o.width/mx);
+        l.transform.scale.setValue(vec(l.transform.scale,[factor*100,factor*100],100));
+        l.transform.position.setValue(vec(l.transform.position,o.baseline,0));
+        l.transform.anchorPoint.setValuesAtTimes(b,a);
+        for(i=1;i<=a.length;i++)l.transform.anchorPoint.setInterpolationTypeAtKey(i,KeyframeInterpolationType.HOLD,KeyframeInterpolationType.HOLD);
+        l.inPoint=b[0];l.outPoint=c.duration;
+        return {layer:l,size:o.size*factor,width:mx*factor,top:o.baseline[1]+hi*factor,bottom:o.baseline[1]+lo*factor};
+    }
+    // Shape and optional paper stock share one transform. Supply your own cleared
+    // still as texture. Keep screen recordings and live titles on separate layers.
+    function card(c,xy,wh,radius,rgb,texture) {
+        ensure(point(xy,2)&&point(wh,2)&&Math.min(wh[0],wh[1])>0&&num(radius)&&radius>=0&&
+            radius<=Math.min(wh[0],wh[1])/2&&point(rgb,3),"Invalid card.");
+        if(texture)source(texture,c.duration,0);
+        var l=c.layers.addShape(),tr=l.transform;
+        l.name="Stock";unsplit(tr);
+        tr.anchorPoint.setValue(vec(tr.anchorPoint,[0,0],0));tr.position.setValue(vec(tr.position,xy,0));
+        var g=l.property("ADBE Root Vectors Group"),s=g.addProperty("ADBE Vector Shape - Rect");
+        s.property("ADBE Vector Rect Size").setValue(wh);
+        s.property("ADBE Vector Rect Roundness").setValue(radius);
+        var fill=g.addProperty("ADBE Vector Graphic - Fill");fill.property("ADBE Vector Fill Color").setValue(rgb);
+        if(texture){
+            var m=l.duplicate(),v=c.layers.add(texture),f=100*Math.max(wh[0]/texture.width,wh[1]/texture.height);
+            if(texture.hasAudio)v.audioEnabled=false;
+            m.name="Stock matte";v.name="Surface texture";
+            m.parent=l;v.parent=l;
+            unsplit(v.transform);
+            v.transform.anchorPoint.setValue(vec(v.transform.anchorPoint,[texture.width/2,texture.height/2],0));
+            v.transform.position.setValue(vec(v.transform.position,[0,0],0));
+            v.transform.scale.setValue(vec(v.transform.scale,[f,f],100));
+            v.setTrackMatte(m,TrackMatteType.ALPHA);
+            v.blendingMode=BlendingMode.MULTIPLY;v.transform.opacity.setValue(22);
+        }
+        return l;
+    }
+    return {curve:curve,path:path,solve:solve,samples:samples,bridge:bridge,
+        solveCamera:solveCamera,stage:stage,grid:grid,swap:swap,card:card};
+}());

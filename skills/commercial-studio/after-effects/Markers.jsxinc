@@ -1,0 +1,33 @@
+// Plain UTF-8 text. Never evaluate a reviewer's notes.
+function studioReadMarkers(file,c){
+
+    if(!file.open("r"))throw Error("Cannot read marker sheet.");
+    file.encoding="UTF-8"; file.seek(0,0);
+    var rows=[],m,head,s,prev=-1;
+    try{
+        head=file.readln().replace(/^\uFEFF/,"").split("\t");
+        if(head.length!==4 || head[0]!=="STUDIO1" || Number(head[1])!==Studio.frames(c) ||
+           !isFinite(Number(head[2])) || Math.abs(Number(head[2])-c.frameRate)>.0005)
+            throw Error("Timing mismatch: expected STUDIO1, "+Studio.frames(c)+" frames at "+c.frameRate+" fps, got "+head.length+" fields ("+head.join("|").substr(0,120)+").");
+        while(!file.eof){
+            s=file.readln();
+            if(!s)continue;
+            m=/^([0-9]+)\t([^\t\r\n]+)$/.exec(s);
+            if(!m || +m[1]<=prev || +m[1]>=Studio.frames(c) || m[2].length>2000 || rows.length>=5000)
+                throw Error("Invalid or unsorted data after frame "+prev+".");
+            prev=+m[1];rows.push({f:prev,text:m[2]});
+        }
+        if(!rows.length)throw Error("The sheet contains no markers.");
+        return {name:head[3],rows:rows};
+    }finally{file.close()}
+}
+function studioReviewComp(p,src,data){
+    var review=p.items.addComp(("Review - "+src.name).substr(0,100),src.width,src.height,src.pixelAspect,src.duration,src.frameRate);
+    var pic=review.layers.add(src);pic.startTime=0;pic.inPoint=0;pic.outPoint=review.duration;
+    for(var i=0;i<data.rows.length;i++){
+        var row=data.rows[i];
+        if(!Studio.mark(review,row.f,row.text))throw Error("Unexpected marker collision at "+row.f);
+    }
+    review.time=data.rows[0].f*review.frameDuration;
+    return review;
+}

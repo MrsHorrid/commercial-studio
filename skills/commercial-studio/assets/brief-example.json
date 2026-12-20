@@ -1,0 +1,56 @@
+{
+  "title": "Who takes the bag?",
+  "version": "v01",
+  "viewer": "A traveler scrolling on a phone after hotel checkout, wondering who will take their luggage.",
+  "promise": "A driver can accept a luggage pickup in the app.",
+  "decision": "Consider requesting a pickup after seeing the driver side of one request.",
+  "action": "Explore [App].",
+  "fps": 24,
+  "frames": 360,
+  "size": [1080, 1920],
+  "status": "Offline treatment only. No assets inspected or generated. All read durations are proposed trials.",
+  "a": {"name": "Photo opening"},
+  "b": {"name": "Driver opening"},
+  "sources": {
+    "bag": "Brief describes bag photographs. Choose a cleared image without personal details.",
+    "screen": "Brief describes a vertical 1080 by 1920 driver acceptance recording. File, version, duration, sound and frame rate unknown.",
+    "brand": "Replace [App] with the approved name. Confirm a live destination and brand permissions."
+  },
+  "claims": [
+    {"copy": "A driver accepts the pickup.", "basis": "Brief only. Verify one uninterrupted request, action and changed state. Log source, date, version, in and out before release.", "excludes": "Customer notification, physical collection, delivery and speed."},
+    {"copy": "Guaranteed delivery in 15 minutes.", "status": "Excluded, including implied clocks, countdowns, ticking or arrival edits. Reconsider only with a documented, substantiated offer, timing definition and applicable terms."}
+  ],
+  "choice": "Lead with luggage to establish the category before the driver screen. Opening on the request instead could look like a recruitment ad. Both fit 15 seconds and use existing material. Compare the first five seconds muted if category recognition fails.",
+  "kling": "Optional future opening only, after approval and rights checks. Vertical, locked at handle height. Use the chosen suitcase as reference. Soft side light from the left. A loose fabric tag sways once to the right and settles. Keep the case upright and stationary, upper third clear. No text, clock, people or interface. Reserve six clean frames on either side. Use the still if geometry or contact changes.",
+  "elevenlabs": "After approval, audition two conversational adult voices at equal volume. Address one traveler, lift the question on 'who', take a breath and land 'accepts' quietly after the real change. Leave room before the invitation. Verify name pronunciation and duration. Keep voice, ambience and music separate. No catalogue search or synthesis yet.",
+  "review": "After approval, first test the photo-to-screen cut and readable result at phone size. Compare plain cut with handle aligned to request. Show five fresh travelers the complete cut once muted. Ask what happened, what they would do next and what timing was promised. Trial threshold is four identifying driver acceptance and the next action, zero inferring completion or a deadline. If missed, clarify driver perspective or extend the real hold and retest. Check voice separately at quiet phone volume and in mono. These tests are pending.",
+  "beats": [
+    {
+      "start": 0, "end": 72, "name": "The bag", "role": "hook", "basis": "planned", "source": "bag",
+      "picture": "Portrait crop of one suitcase. Set 'Who takes your bags?' above the handle in high contrast.",
+      "join": "Cut directly from the handle to the request, matching eye position where possible.",
+      "sound": "Quiet hotel lobby under the question.", "voice": "Checked out? Who takes your bags?",
+      "owner": "AE editor", "decision": "test", "settled": 0, "read": 55,
+      "note": "Without the bag, the screen could suggest a ride service.",
+      "test": "Can a viewer name luggage as the subject before the cut?"
+    },
+    {
+      "start": 72, "end": 264, "name": "The driver accepts", "role": "payoff", "basis": "planned", "source": "screen",
+      "picture": "Keep the driver view legible in one real-time take. Show the request, acceptance and changed state. Label the perspective 'Driver view' outside the UI if needed.",
+      "join": "Keep the capture locked. Reserve six source frames on either side. Cut only once the changed state reads.",
+      "sound": "Drop lobby sound. Leave the action itself quiet. No invented notification.", "voice": "Here, a driver accepts the pickup.",
+      "owner": "Picture editor", "decision": "test", "settled": 192, "read": 60, "shows": ["driver accepts pickup"],
+      "note": "Only evidence beat. Target a stable result by eight seconds. Source timing and privacy review remain open.",
+      "change": "Borrow time from the cards if needed. If the state is absent, obtain a clearer capture before making the claim.",
+      "test": "Can a viewer point to acceptance of this request without inferring delivery?"
+    },
+    {
+      "start": 264, "end": 360, "name": "Invitation", "role": "action", "basis": "planned", "source": "brand",
+      "picture": "Return to the opening bag photo. Use editable type for 'Explore [App]' and 'Luggage delivery'. Hold to the end.",
+      "join": "Straight cut to the same bag in its original position.", "sound": "One soft chord after the invitation. Let it decay.", "voice": "Explore [App].",
+      "owner": "AE editor", "decision": "open", "settled": 264, "read": 72,
+      "note": "Removing this card loses the name and next action.",
+      "test": "Can the viewer recall the name and say what to do next?"
+    }
+  ]
+}

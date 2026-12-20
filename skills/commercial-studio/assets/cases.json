@@ -1,0 +1,220 @@
+[
+  {
+    "kind": "lesson",
+    "key": "scale-through-a-match",
+    "tags": [
+      "motion",
+      "scale",
+      "match cut"
+    ],
+    "source": "https://x.com/beegnyc/status/2134363157141582132",
+    "stage": "observed",
+    "moment": "00:01–00:07",
+    "observation": "A circular map becomes a sponsor avatar. The withdrawal reveals this post among many.",
+    "use": "One familiar thing must become part of a system.",
+    "risk": "A dense mosaic can bury the original object before the viewer locates it.",
+    "test": "Track one object through the withdrawal, then explain what the wider view added. Compare with a locked cut."
+  },
+  {
+    "kind": "lesson",
+    "key": "voice-turn",
+    "tags": [
+      "dialogue",
+      "j-cut",
+      "sound"
+    ],
+    "source": "https://x.com/beegnyc/status/2134363157141582132",
+    "stage": "observed",
+    "moment": "00:16–00:18.6",
+    "observation": "The first clause plays over search. The face appears at frame 518, near the thought’s turn.",
+    "use": "The speaker can enter by sound while the previous image still has information to give.",
+    "risk": "Seeing a source too late can confuse who is speaking or suggesting a claim.",
+    "test": "Compare the face on the first syllable versus on the change of thought. Check attribution without the script."
+  },
+  {
+    "kind": "lesson",
+    "key": "fixed-question",
+    "tags": [
+      "product",
+      "match cut",
+      "type"
+    ],
+    "source": "https://x.com/beegnyc/status/2134363157141582132",
+    "stage": "observed",
+    "moment": "00:34–00:39",
+    "observation": "The central prompt stays in a similar position across changing tools. The export shows the question. Its returned analysis remains unseen.",
+    "use": "An invariant needs to stay readable through changing contexts.",
+    "risk": "If tool names are essential the eye may miss them. Switching apps cannot demonstrate a result.",
+    "test": "After one pass, ask for the question and the claimed product result separately."
+  },
+  {
+    "kind": "lesson",
+    "key": "anticipation",
+    "tags": [
+      "music",
+      "sound",
+      "silence",
+      "payoff"
+    ],
+    "source": "https://x.com/beegnyc/status/2134363157141582132",
+    "stage": "observed",
+    "moment": "00:39–00:42",
+    "observation": "A quiet interval in the public copy precedes the search key opening into the billboard. The mono measurement was about 40.02–40.79 s at a −48 dBFS threshold.",
+    "use": "Withhold an expected musical continuation until the picture reveals something important.",
+    "risk": "Muting only the score may leave a busy voice or mechanism filling the intended pause.",
+    "test": "Compare the full mix with a score-only pause. Listen to the release and say what the new image explains."
+  },
+  {
+    "kind": "lesson",
+    "key": "offer-callback",
+    "tags": [
+      "brand",
+      "payoff",
+      "action"
+    ],
+    "source": "https://x.com/beegnyc/status/2134363157141582132",
+    "stage": "observed",
+    "moment": "00:50–00:56",
+    "observation": "Two flat circles return from the globe, this time framing an invitation.",
+    "use": "Repeat an early shape when the audience now knows what to do with it.",
+    "risk": "Duplicating the image can feel ornamental. A reference offer can be stale.",
+    "test": "Hide the logo briefly and ask what someone would do next. Verify current terms separately."
+  },
+  {
+    "kind": "lesson",
+    "key": "premature-solution",
+    "tags": [
+      "sales",
+      "premise",
+      "product",
+      "payoff"
+    ],
+    "source": "Where’s the dog? · 36 s review cut",
+    "moment": "00:04, 00:12–00:17, 00:22",
+    "stage": "rejected",
+    "observation": "A director already asks for a dog before reaching the ad library. The saved thumbnail shows a toy in use. It does not establish how the ad began.",
+    "alternative": "Remove the search and save on paper and compare what decision is still possible.",
+    "result": "The same opening can be chosen. The new review check flags the early solution even when a save is recorded. No alternate film or audience trial was made.",
+    "use": "Check the premises of software spots in which a character discovers an idea.",
+    "risk": "An early statement of a problem is fine. It fails when the product adds no new evidence or way to act.",
+    "test": "Name one fact the viewer could learn only from the demonstrated operation and the decision that fact changes."
+  },
+  {
+    "kind": "lesson",
+    "key": "preserve-velocity",
+    "tags": [
+      "motion",
+      "match cut",
+      "camera",
+      "after effects"
+    ],
+    "source": "Motion.jsxinc · synthetic AE 26.2.1 test",
+    "moment": "48 frames at 30 fps, join at 16",
+    "stage": "tested",
+    "observation": "A tracked center with a width cue can cross into another source with a different native resolution.",
+    "alternative": "Check the pose on the last outgoing frame against a first incoming frame that advances one frame of motion.",
+    "result": "Native positions, anchor offsets and scale produced the specified 48 center and width samples within 0.1 pixel. This tests registration only.",
+    "use": "Two planar, front-facing shapes share a trajectory and enough clearance to fill the crop.",
+    "risk": "A match can be mathematically smooth and still break gesture, material, lighting or story.",
+    "test": "Compare a still match with a moving match through the surrounding shots. Drop the move if it distracts from the change."
+  },
+  {
+    "kind": "lesson",
+    "key": "one-take-return",
+    "tags": [
+      "time remap",
+      "performance",
+      "match cut",
+      "hold",
+      "after effects"
+    ],
+    "source": "Portrait study · editorial review",
+    "moment": "The held portrait begins to move",
+    "stage": "kept",
+    "observation": "A direction to hold still establishes a pose and an instruction the film can reverse.",
+    "alternative": "Replace the return with a second generated take, or use the frame already present in the first one.",
+    "result": "The finished cut used the same source frame for the print and the return. The expression continued in the next frames of the take.",
+    "use": "Motion after a still image is the payoff. Keep a moving tail and record the exact frame after conform.",
+    "risk": "A beautiful still from a separate take may not match the expression, lens or lighting. A held plate can also have redundant still frames.",
+    "test": "Put the freeze and the restart one frame apart in a comparison. Inspect eyes, crop and the first live movement, then play with the dialogue."
+  },
+  {
+    "kind": "lesson",
+    "key": "moving-oval",
+    "tags": [
+      "aperture",
+      "tracking",
+      "matte",
+      "after effects"
+    ],
+    "source": "Portrait study · editorial review",
+    "moment": "From a circled total into a glass dial",
+    "stage": "rejected",
+    "observation": "A fixed circular reveal started left of the changing pencil oval.",
+    "alternative": "Wait to grow the opening until its center, two diameters and angle match the moving oval.",
+    "result": "The revised reveal follows the marked number before it shows the full dial. The first material belongs to the glass.",
+    "use": "A moving sign, control or opening motivates an entrance into the next scene.",
+    "risk": "A fixed center or a circular approximation of a tilted ellipse can send the eye to the wrong place.",
+    "test": "Overlay the contour at output size for the first four frames. Check the farthest corner after the reveal, then play a hard cut for comparison."
+  },
+  {
+    "kind": "lesson",
+    "key": "three-counts",
+    "tags": [
+      "comparison",
+      "voice",
+      "sound",
+      "numbers",
+      "timing"
+    ],
+    "source": "Portrait study · editorial review",
+    "moment": "35-second and 37-second cuts",
+    "stage": "kept",
+    "observation": "A tighter edit removed the two smaller spoken counts before the largest one.",
+    "alternative": "Keep the comparison by ear and remove narration from the emotional consequence instead.",
+    "result": "The longer version made the relationship easier to follow in an audio-only self-review. No audience preference was measured.",
+    "use": "When magnitude drives a decision, ensure there is a baseline to compare against.",
+    "risk": "More figures can bury the decision. Frequency cannot establish profitability.",
+    "test": "Listen without picture. Can you recall the comparison and why the person acted? Now mute it and locate the same evidence."
+  },
+  {
+    "kind": "lesson",
+    "key": "plane-clearance",
+    "tags": [
+      "blender",
+      "occlusion",
+      "collision",
+      "camera",
+      "type"
+    ],
+    "source": "Portrait study · editorial review",
+    "moment": "The photograph rises above an expanding array",
+    "stage": "tested",
+    "observation": "The second row crossed through the outgoing photograph. In another shot the closing line appeared over a moving strip.",
+    "alternative": "Lift the hero sooner, reduce the follower tilt and delay the line until the strip clears.",
+    "result": "Revising the geometry and the entry frame kept the foreground order readable.",
+    "use": "Several physical layers exchange priority in the same part of the image.",
+    "risk": "Objects may look correct at the start and end and still intersect between them. Check motion blur and the bottom of letterforms.",
+    "test": "Step through the intersection without blur and then with it. Repeat with the actual font and final crop."
+  },
+  {
+    "kind": "lesson",
+    "key": "locator-sun",
+    "tags": [
+      "sunfold",
+      "aperture",
+      "logo",
+      "match cut",
+      "time remap"
+    ],
+    "source": "Sunfold · native After Effects example",
+    "moment": "Frames 127–150 at 30 fps",
+    "stage": "tested",
+    "observation": "The red locator marks a time. The first sun of the evening view occupies the same center.",
+    "alternative": "Make the time the center of the cut or make the place the center. Follow the place so the view can open from the mark.",
+    "result": "The source holds frame 0 through frame 142 and advances to 1 at frame 143. The aperture fills the output by frame 150.",
+    "use": "A display landmark and the consequence share a clear position and material.",
+    "risk": "Reusing the same wipe on an unrelated subject weakens the connection.",
+    "test": "Run Sunfold.jsx. Inspect 127, 134, 142, 143 and 150. Try a cut at 143 and compare the location of attention."
+  }
+]

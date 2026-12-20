@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Studio Brief · Commercial Studio</title>
+<style>
+:root{--paper:#f8f6ef;--ink:#111e38;--blue:#2146cc;--line:#d3d1c9;--soft:#515a6a;--vermilion:#ee4b29;--mono:11px/1.4 "SFMono-Regular",Consolas,"Liberation Mono",monospace;--serif:"Times New Roman",Times,serif}
+*{box-sizing:border-box}
+html{color:var(--ink);background:var(--paper);font:16px/1.45 "Segoe UI",system-ui,sans-serif;color-scheme:light}
+body{max-width:1260px;margin:auto;padding:0 clamp(22px,5vw,68px) 20px}
+h1,h2,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;background:none;cursor:pointer;padding:0;font-weight:600}
+button:hover{color:var(--blue)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #3c61fb;outline-offset:2px}
+button svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+header,footer,.bar,.actions,.row,.brand,.cue,.subbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{height:81px;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.055em;gap:10px}
+.brand svg{width:32px;fill:var(--vermilion)}
+.tk{font:var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.headIndex{display:flex;align-items:center;gap:13px}
+.headIndex i{width:7px;height:7px;border-radius:100%;background:var(--blue)}
+main{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(318px,1fr);gap:clamp(36px,6vw,86px);padding:36px 0 32px}
+h1{font:normal clamp(56px,5.4vw,78px)/.97 var(--serif);letter-spacing:-.065em}
+h1 i{color:var(--blue)}
+.lede{margin-top:12px;color:var(--soft);font-size:15px;line-height:1.4}
+.bar{align-items:flex-end}
+.textlink{font-size:14px;min-height:30px;text-decoration:underline;text-decoration-color:#a9aec1;text-underline-offset:4px;font-weight:500}
+#example{white-space:nowrap}
+form{display:grid;gap:18px;min-width:0}
+fieldset{border:0;padding:0;margin:4px 0 0;min-width:0}
+legend,label{display:block;font-size:14px;line-height:1.25;letter-spacing:-.018em;font-weight:600}
+legend{padding:0}
+.group{display:flex;border:1px solid #c4c6c2;border-radius:6px;margin-top:8px;padding:3px;gap:3px}
+.group label{display:flex;align-items:center;justify-content:center;position:relative;flex:1;cursor:pointer;padding:10px;border-radius:4px;gap:8px}
+.group input{position:absolute;opacity:0;width:1px;height:1px}
+.group label:has(:checked){background:var(--ink);color:white}
+.group label:has(:focus-visible){outline:3px solid #4267f9;outline-offset:2px}
+.group label:hover{box-shadow:inset 0 0 0 1px var(--blue)}
+.group .tk{font-size:10px;opacity:.72}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.three{grid-template-columns:1fr 1.24fr 1.35fr}
+input:not([type=radio]),select,textarea{font-size:15px;letter-spacing:-.01em;font-weight:400;margin-top:8px;display:block;width:100%;padding:11px 12px;background:#fffefb;border:1px solid #c8c9c5;border-radius:5px;line-height:1.35;box-shadow:0 1px 1px #10152005}
+input:not([type=radio]),select{height:44px}
+select{padding-right:5px}
+textarea{resize:vertical;min-height:72px}
+input::placeholder,textarea::placeholder{color:#717782;opacity:1}
+.optional{font-weight:400;color:#656c75;letter-spacing:0;font-size:13px}
+aside{min-width:0}
+.slate{position:sticky;top:20px;background:#fffdf6;border:1px solid #d4d0c6;border-radius:9px;overflow:hidden;box-shadow:0 7px 20px #21345408}
+figure{margin:0;position:relative;background:#ffdfb0}
+figure svg{display:block;width:100%;height:auto}
+figcaption{position:absolute;top:8%;left:6%;right:6%;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.inner{padding:23px clamp(20px,2.1vw,31px) 25px}
+.cue{color:var(--blue);margin-bottom:7px}
+.cue span:last-child{color:var(--soft);letter-spacing:0;text-transform:none}
+h2{font:normal 38px/1.06 var(--serif);letter-spacing:-.05em;overflow-wrap:anywhere}
+#explain{min-height:67px;margin:10px 0 12px;color:var(--soft);font-size:15px}
+.row{border-top:1px solid var(--line);padding:14px 0;font-size:14px}
+.row span{text-align:right;overflow-wrap:anywhere;min-width:0}
+.row strong{font-weight:600}
+.primary,.secondary{display:flex;border:1px solid var(--blue);padding:14px 12px;line-height:1;border-radius:5px;min-height:48px;width:100%;font-size:15px}
+.primary{background:var(--blue);color:white}
+.primary:hover{background:#1736a9;color:white}
+.secondary{border-color:#c4c9d0}
+.secondary:hover{border-color:var(--blue)}
+.actions{margin-top:11px;gap:10px}
+.actions button{width:50%;font-size:14px}
+.hint{font-size:13px;text-align:center;color:#545e70;margin-top:16px;line-height:1.5}
+.hint strong{color:var(--blue)}
+#status:empty,#notice:empty{display:none}
+#status,#notice{font-size:14px;margin-top:12px;color:#153aa9;background:#edf2ff;border-radius:5px;padding:10px 12px}
+footer{border-top:1px solid var(--line);padding-top:15px;color:var(--soft)}
+footer span,footer button{font-size:12px}
+dialog{width:min(720px,94vw);border:1px solid var(--line);padding:25px;color:var(--ink);border-radius:10px;background:var(--paper);box-shadow:0 22px 110px #101b3b42}
+dialog::backdrop{background:#0e153d80}
+dialog textarea{min-height:46vh;max-height:56vh;font:14px/1.5 Consolas,monospace;margin:16px 0}
+dialog h2{font-size:34px}
+dialog .primary{width:auto;min-width:170px}
+#close{min-height:34px;min-width:34px}
+@media(max-height:815px) and (min-width:861px){main{padding:25px 0;gap:5vw}header{height:65px}form{gap:14px}h1{font-size:60px}.lede{margin-top:7px}.inner{padding:19px 23px 21px}.slate{top:10px}}
+@media(max-width:860px){body{max-width:690px}header{height:70px}main{grid-template-columns:1fr;gap:23px;padding:25px 0}form{gap:16px}.slate{position:static}#explain{min-height:0}figure{height:auto;overflow:hidden}figure svg{height:100%;object-fit:cover}figcaption{top:13px}.inner{padding:22px}}
+@media(max-width:540px){header{height:65px}.brand{font-size:18px}.brand svg{width:26px}.headIndex{font-size:10px;gap:6px}.headIndex .version,.group .tk{display:none}h1{font-size:clamp(40px,13vw,51px)}.textlink{font-size:13px}.columns{grid-template-columns:1fr}.three{grid-template-columns:1fr 1fr}.three label:last-child{grid-column:1/-1}.group label{padding:11px 5px}.actions button{font-size:13px}input:not([type=radio]),select,textarea{font-size:16px}.inner{padding:18px}footer{align-items:start}footer span{max-width:70%}figure{height:auto}textarea{min-height:96px}figcaption{top:12%;font-size:10px}.bar{gap:6px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 32 29" aria-hidden="true"><path d="M0 16a16 16 0 1 1 32 0H0Zm1 2.5h30l-4 4H5zm7 6.5h16l-5 4h-6Z"/></svg>Commercial Studio</div>
+<div class="headIndex tk"><i></i>Works offline <span class="version">/ &nbsp; V3.0</span></div>
+</header>
+<main>
+<form id="form" autocomplete="off">
+<div><div class="bar"><h1>The <i>brief.</i></h1><button class="textlink" type="button" id="example">Try an example</button></div>
+<p class="lede">Give the model a product, a viewer and something it can prove.</p></div>
+<fieldset><legend>What do you need?</legend>
+<div class="group">
+<label><input type="radio" name="stage" value="Pitch" checked><span class="tk">01</span>Pitch</label>
+<label><input type="radio" name="stage" value="Produce"><span class="tk">02</span>Produce</label>
+<label><input type="radio" name="stage" value="Review"><span class="tk">03</span>Review</label>
+</div></fieldset>
+<div class="columns">
+<label>Product or campaign<input name="product" required maxlength="220" placeholder="Brand and offer"></label>
+<label>Who’s watching?<input name="audience" maxlength="320" placeholder="A specific person or situation"></label>
+</div>
+<label>What can you show?<textarea name="evidence" rows="2" placeholder="A product action, result or approved claim. Flag any mockups."></textarea></label>
+<label>What should the viewer do next?<input name="action" maxlength="360" placeholder="One clear action"></label>
+<div class="columns three">
+<label>Length<input name="lengthText" maxlength="80" placeholder="e.g. 30s"></label>
+<label>Format<select name="format"><option>Open</option><option>16:9 wide</option><option>9:16 vertical</option><option>1:1 square</option><option>4:5 portrait</option></select></label>
+<label>Sound<select name="sound"><option>Open</option><option>Voice + score</option><option>No narration</option><option>Silent</option></select></label>
+</div>
+<label>Notes and constraints <span class="optional"> · optional</span><textarea name="notes" rows="2" placeholder="Placement, references, budget, tools or an existing cut to review."></textarea></label>
+</form>
+<aside>
+<div class="slate">
+<figure>
+<svg viewBox="0 0 480 254" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2=".16" y2="1"><stop stop-color="#fff0ca"/><stop offset=".7" stop-color="#ffa269"/><stop offset="1" stop-color="#eb7171"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#ff976e"/><stop offset="1" stop-color="#7864af"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffbd8"/><stop offset="1" stop-color="#ffce52"/></linearGradient>
+<pattern id="ripples" width="87" height="24" patternUnits="userSpaceOnUse"><path d="M5 3h18m25 4h14M21 15h44M2 12h5m61 9h16M9 22h12" stroke="#fed998" stroke-width="1.4" opacity=".78"/></pattern>
+<pattern id="pines" width="24" height="44" patternUnits="userSpaceOnUse"><path fill="#19284e" d="M0 44l3-32 4 32L12 1l4 43 4-22 4 22Z"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H480V254H0Z"/>
+<g fill="none" stroke="#fff4cc"><circle cx="306" cy="123" r="76" stroke-dasharray="1 3.8" stroke-width="10" opacity=".67"/><circle cx="306" cy="123" r="99" opacity=".57"/>
+<path d="m47 69 48-2 25 1 37-2m-77 10 23-1h19m195-14h15l19-2h16l13 2h32m-209 32h46" opacity=".8"/></g>
+<circle cx="306" cy="123" r="64" fill="#ffdfa0" opacity=".36"/><circle cx="306" cy="123" r="51" fill="url(#sun)"/>
+<path fill="#d16b62" d="M0 88l23 9 4-3 32 23 25 9 27-15 7 1 14-8 10 2 27-19 21 13 7-2 26 25 17 5 28 18 30 6 20 12 52-28 11-10 16-2 42-27 41 12v86H0Z"/>
+<path fill="#f8a369" d="M169 87l21 13 7-2 26 25 17 5 28 18-25-9-12-8-11-1-36-22 11 19-19-13-5-9Z"/>
+<path fill="#88507c" d="M0 89l24-6 56 35 13-5 47 40 12 2 14-10 19 3 21-15 17 3 46 29 22 2 22 16 32-11 52-29 22 4 27-30 34-10v83H0Z"/>
+<path fill="#53427f" d="M0 122l29-2 38 21 15-1 34 14 32 6 42-3 32 14 9-2 33 16 25 4 97-19 32-21 7-1 40-32 15 5v77H0Z"/>
+<path fill="url(#water)" d="M0 187H480V254H0Z"/><path fill="url(#ripples)" d="M262 187h83l52 67H201Z"/>
+<path fill="#2b346b" d="M480 137 437 159l-22 14-12 2-28 12-8 3-21 1 36 5 98 6ZM0 104l51 32 19 1 47 30 46 23 19 6 51 9 14 9H0Z"/>
+<g fill="#222949" transform="translate(100 16)"><path d="m92 44 9 2 5 6 7-5 8-1-9 4-6 5-7-7Zm39 14 6 2 4 4 4-3 7-1-7 3-4 4-5-6Zm20-24 5 2 4 4 4-3 6-1-6 3-4 4-5-6Z"/></g>
+<path fill="url(#pines)" d="M0 128 70 139l7 19 47 12v31l44-8 50 16v28H0Z"/>
+<path fill="#19284e" d="m0 154 91 20 72 35 51 6 40 13-64 2 104 24H0Z"/>
+<path fill="#0e1837" d="M0 204 80 216l25-1 43 8 74 15 38 16H0Z"/>
+<path fill="none" stroke="#fff6cf" stroke-width="1.7" opacity=".9" d="M23 51V22H53M427 22h30v29M23 203v29h30M427 232h30v-29"/>
+</svg>
+<figcaption class="tk"><span>CS &nbsp;/&nbsp; DIRECTOR’S COPY</span><span id="index">01</span></figcaption>
+</figure>
+<div class="inner">
+<div class="cue tk"><span id="task">Pitch</span><span id="count"></span></div>
+<h2 id="subject">Your commercial</h2>
+<p id="explain">Get a concept, a key image and a timed plan for the strongest idea.</p>
+<div class="row"><strong>Delivery</strong><span id="spec">Open brief</span></div>
+<button type="button" class="primary" id="copy"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h.5"/></svg>Copy prompt</button>
+<div class="actions">
+<button type="button" class="secondary" id="view">Read prompt</button>
+<button type="button" class="secondary" id="save"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save .md</button>
+</div>
+<div id="status" role="status"></div>
+<p class="hint">Includes the directing guide and your brief.<br><strong>Paste into your AI chat.</strong> Attach media separately.</p>
+</div></div>
+</aside>
+</main>
+<footer><span>Commercial Studio &nbsp; / &nbsp; MrsHorrid &nbsp; · &nbsp; MIT &nbsp; · &nbsp; This page sends nothing.</span><button id="reset" type="button" class="textlink">Reset brief</button></footer>
+<dialog id="reader" aria-labelledby="dialogTitle">
+<div class="subbar"><h2 id="dialogTitle">Your prompt</h2><button type="button" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button></div>
+<textarea id="preview" aria-label="Complete prompt" readonly spellcheck="false"></textarea>
+<div class="subbar"><button type="button" id="select" class="textlink">Select all</button><button type="button" class="primary" id="copyFrom">Copy prompt</button></div>
+<div id="notice" role="status"></div>
+</dialog>
+<script id="guide" type="text/plain"># Commercial Studio
+
+Use these instructions with my current brief. Act as my commercial director, editor and sound designer. Make an original ad whose most memorable moment helps the viewer understand the offer. Stay within the stage I requested. Use the tools actually available in this session.
+
+## Read the room
+
+Identify the product, audience, desired action, placement, duration, aspect ratio, sound expectations, source material, rights, tools and budget. Use my actual constraints. Ask only about a missing decision that would materially change the work. Otherwise state your assumptions and proceed.
+
+- For a critique, give a verdict grounded in what you saw or heard and the highest-value revision. Leave the edit alone.
+- For a pitch, compare genuinely different mechanisms when the idea is open. Give me the winning treatment, why the closest alternative loses, the key image and an executable plan. Respect an already fixed concept. For a pitch with an editor’s note, a compact timing table and one decisive edit test usually suffice.
+- For production, make, play, revise and verify the film where possible. When a required tool is absent, do the independent work and hand off the precise remaining operations. A text-only model can deliver a timed shooting and editing plan. Say exactly what it could inspect or produce.
+
+Keep sources, original media and prior approved edits intact. A creative brief alone does not authorize buying takes, uploading private files or publishing. Use the actual available authorization. Track pending jobs before retrying. Never put credentials or private account details in a handoff.
+
+## Sell one change
+
+Before writing copy, answer these in plain language.
+
+1. What can the viewer or character decide **before** the product contributes?
+2. What new fact, ability or feeling does this particular product supply? Where can we see or verify it?
+3. What happens **because of it**? What is the next action?
+
+For a sales story, temporarily delete the product demonstration and its dependent lines. If the character can still choose the same ending for the same reason, reopen the premise. For a brand film, replace the brand mentally. If the association still fits anyone, use a more specific material, behavior or sound.
+
+Name the strongest other explanation. A search field shows a request. A recording of the returned result can support an answer. A thumbnail cannot establish the opening of a video. An ad count cannot establish sales. Verify names, dates, denominators, offer terms and scope. Separate observations, supplied claims, hypotheses and illustration.
+
+## Direct the film
+
+Start with the consequence. Board that shot, the busiest proof frame and the first frame together. Define how they share light, surface, palette, typography or one recurring object. If I supplied a reference, watch it separately. Identify what changes, where the eye lands, what sound leads the change and why it matters. Borrow that function with new imagery, writing and rhythm. Explain any gaps in viewing.
+
+For a production plan, give each beat a real span of time, its job, image and movement, exact spoken words, exact screen copy, sound, source, join and acceptance test. Keep one master frame rate. In frame ranges, include the first frame and exclude the end. Cover the intended runtime without gaps. Time a real read before locking the edit.
+
+**The opening** should start during a meaningful action. Give the audience a question, a person or a tactile detail worth following. Try a version that starts one thought later.
+
+**The product** should perform a recognizable action. Hold the returned result long enough to read it at placement size. If you enlarge small interface text, preserve the source, units and relevant context. Keep all important lettering editable.
+
+**The transition** should carry attention. Identify one landmark in the last outgoing and first incoming image. Match position, scale, direction, velocity and light. A graphic can become a physical object when they share a job. For example, a locator dot can become the sun at the forecast time. Track the moving dot through the move. Compare with a plain cut. Reserve handles in both shots, inspect the adjacent frames and then play at speed.
+
+**The release** should show the consequence. Change the scale, loosen the camera, switch the musical arrangement or give a person room to respond. Leave enough space for the audience to recognize the change before adding another idea. Bring back an earlier image with different meaning. Finish with one credible next step.
+
+## Make the material
+
+Respect my editor and provider choices. When available and suitable, use this production setup.
+
+- **Real evidence.** Use permitted recordings for precise product actions. Keep the untouched source beside any animated enlargement. For fictional products without a working build, identify the interface as a concept mockup. Mark the real operation still needed for a live claim. Never present a simulated outcome as observed fact.
+- **Kling or another video tool.** Write a shot contract with subject continuity, action, lens intent, movement, light direction, materials, framing at both ends, handles, sound and a cheaper fallback. Avoid generated text and logos. Keep a difficult before/after pose in one continuous take. Review hands, contact, shadows, identity and reflections. Record the usable range of the actual output.
+- **After Effects.** Build an editable master with nested scenes, native type, masks, cameras, controls, cues and independent stems. Keep proof, illustrations and titles separable. For a held portrait that resumes, conform the rate once. Pick a frame inside a real take, use that same exposure in the print and the hold, then advance into its next frame at the reveal. Inspect the join for a repeated flash or a change of crop.
+- **Blender or physical rigs.** Use a real camera and geometry for exact quantities, contact, occlusion and perspective. Test the hardest interaction at low cost. If an object clips through the hero, repair its trajectory or clearance. Separate the exact figures from the spectacle that conveys their scale.
+- **ElevenLabs or another audio tool.** Write a performance for a listener. Audition distinct intentions at matched volume when the budget allows. Check spoken directions, pronunciation, breathing, the brand and URL. Cut across whole thoughts. Keep the voice, score and detail tracks aligned to the same start. Give the music a structural change at the decision. Time impacts to contact and leave a deliberate pocket of quiet. Check whether the pause still exists in the full mix.
+
+For each paid request, check the intended service, settings, quantity, quoted cost, approved limit and current job status. No new spend follows from these instructions.
+
+## Revise with evidence
+
+Play the whole rough cut at normal speed. Watch muted, then listen without picture. Can you identify the problem, product, discovery and action? Does the voice add intention? Check the phone-size crop, every fast join, the loudest moment and the quietest line. Try one consequential alternative against the existing cut and keep the better result. Record what changed and why. If no playback or trial was possible, label it a proposal.
+
+For a comparison, play the films alone, then pair openings, product proof, sound changes, payoffs and endings at each film’s own timestamps and normal speed. Identify which does each job better. Distinguish personal judgment from an independent first viewing or real audience evidence.
+
+For delivery, reopen the project, check source links, fonts, dimensions, timing, audio and editability. Decode the final file. Test actual playback with sound through the last frame. Check caption timing, mono intelligibility, true peaks, blank frames and whether player controls cover the logo. Include the playable export, usable sources, any real costs and the most important limitation. A technical pass cannot establish a creative score.
+
+## One example of the reasoning
+
+A shoot starts with a request for a single photograph. A competitor report shows 158 videos among 283 ads. The director keeps the photo and adds a video test. The portrait, frozen at the shutter, comes alive after the decision. The finding supports a test. It does not prove video sells more. In a shorter edit, two smaller counts disappeared from the voiceover. Listening without picture revealed that the comparison was harder to follow. The longer version kept those words and let the laugh play without narration. Apply the reasoning to my material with a different story.
+
+## When passing work to another model
+
+End with a concise continuation note if useful. Include the requested stage, approved decisions, verified inputs, open claims, timebase, edit ranges, remaining assets, actual tests, unresolved risks and next operation. Do not confuse a written plan, a generated take, a rendered film and a verified delivery.
+
+---
+
+[Commercial Studio](https://github.com/MrsHorrid/commercial-studio) · Copyright (c) 2026 MrsHorrid · [MIT license](https://github.com/MrsHorrid/commercial-studio/blob/main/LICENSE)</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),form=$('form'),fields=form.elements,guide=$('guide').textContent.trim();
+const modes={
+ Pitch:['01','Get a concept, a key image and a timed plan for the strongest idea.','Pitch only. Choose a concept, explain the decisive image and give a concise timed treatment. Stop before production.'],
+ Produce:['02','Build and verify the film with available tools. Get a precise handoff for anything still missing.','Produce the film with available, authorized tools. Check the exported work. If production tools are missing, provide an executable plan and an honest handoff.'],
+ Review:['03','Get a verdict with evidence from the cut and one specific edit worth testing.','Review only. Assess the supplied material and give a grounded verdict and highest-value revision. Leave the edit untouched. If the media is missing, ask for it before giving a playback verdict.']
+};
+function get(name){return fields.namedItem(name).value.trim()}
+const used=k=>get(k)==='Open'?'':get(k);
+function promptText(){
+ const mode=get('stage');
+ const pairs=[['Requested stage',modes[mode][2]],['Product',get('product')],['Viewer',get('audience')],['Evidence or available assets',get('evidence')],['Desired viewer action',get('action')],['Length',get('lengthText')],['Frame',used('format')],['Sound',used('sound')],['Notes and constraints',get('notes')]];
+ return guide+'\n\n---\n\n# My brief\n\n'+pairs.filter(p=>p[1]).map(p=>'**'+p[0]+'**  \n'+p[1]).join('\n\n')+'\n\nUse this brief for the requested stage. Keep unverified claims clearly marked. This prompt alone grants no permission to spend, upload private material or publish.\n';
+}
+function update(){
+ const mode=get('stage');
+ $('index').textContent=modes[mode][0];
+ $('task').textContent=mode;
+ $('subject').textContent=get('product')||'Your commercial';
+ $('explain').textContent=modes[mode][1];
+ $('spec').textContent=[get('lengthText'),used('format'),used('sound')].filter(Boolean).join(' · ')||'Open brief';
+ $('count').textContent=promptText().length.toLocaleString('en-US')+' characters';
+ $('status').textContent='';
+}
+const hasInput=()=>['product','audience','evidence','action','lengthText','notes'].some(k=>get(k)) || used('format') || used('sound') || get('stage')!=='Pitch';
+$('example').onclick=()=>{
+ if(hasInput()&&!confirm('Replace this brief with the sample?'))return;
+ const example={stage:'Pitch',product:'Sunfold',audience:'A photographer planning a ridge portrait',evidence:'Fictional mockup. At West Ridge the golden hour dial displays 18:42. It can show a different shooting time, with no promise of perfect light.',action:'Plan the next shoot.',lengthText:'9.6s',format:'16:9 wide',sound:'No narration',notes:'Make the time choice clear on mute. Design one transition from the app to the actual view. Use an editable After Effects timeline at 30 fps. No paid services.'};
+ for(const [key,value] of Object.entries(example)) fields.namedItem(key).value=value;
+ update();$('status').textContent='Example loaded. Change any field to make it yours.';
+};
+$('reset').onclick=()=>{if(hasInput()&&!confirm('Clear your brief?'))return;form.reset();update();fields.namedItem('product').focus()};
+function ready(){
+ const p=fields.namedItem('product');p.setCustomValidity(get('product')?'':'Add a product or campaign first.');
+ if(!form.reportValidity())return false;
+ return true;
+}
+function show(){if(!ready())return;$('preview').value=promptText();$('notice').textContent='';if(!$('reader').open)$('reader').showModal();$('preview').scrollTop=0}
+function selectAll(){$('preview').focus();$('preview').select()}
+async function copy(){
+ if(!ready())return;
+ const value=promptText();
+ try {
+  await navigator.clipboard.writeText(value);
+  if($('reader').open)$('reader').close();
+  $('status').textContent='Copied. Paste the prompt into your AI chat.';
+ }catch(_){
+  show();selectAll();$('notice').textContent='The prompt is selected. Use Ctrl+C or ⌘C to copy it.';
+ }
+}
+$('save').onclick=()=>{
+ if(!ready())return;
+ const url=URL.createObjectURL(new Blob([promptText()],{type:'text/markdown;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='Commercial-Studio-'+get('stage')+'.md';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ $('status').textContent='Markdown prepared. Check your downloads for '+a.download+'.';
+};
+$('close').onclick=()=>$('reader').close();$('view').onclick=show;$('select').onclick=selectAll;
+$('copy').onclick=$('copyFrom').onclick=copy;
+form.oninput=()=>{fields.namedItem('product').setCustomValidity('');update()};
+form.onchange=update;form.onsubmit=e=>e.preventDefault();update();
+</script>
+</body></html>

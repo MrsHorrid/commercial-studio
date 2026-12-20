@@ -1,0 +1,398 @@
+[
+  {
+    "kind": "lesson",
+    "key": "duration-by-action",
+    "source": "https://www.youtube.com/watch?v=pdLEHfkwgV8&t=43s",
+    "title": "Andrew · Simple editing",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "Around 2 min",
+    "stage": "observed",
+    "tags": [
+      "pacing",
+      "story",
+      "sound"
+    ],
+    "observation": "A sequence can be diagrammed as changes of action and music level.",
+    "use": "Decide which insert earns time inside a short procedure.",
+    "risk": "Uniform shot lengths can cut the meaningful action in half.",
+    "test": "Draw blocks for only the changes of state. Remove one and see if the process still reads."
+  },
+  {
+    "kind": "lesson",
+    "key": "pace-contrast",
+    "source": "https://www.youtube.com/watch?v=dhpazqW_OaU&t=529s",
+    "title": "Tim Runia · Storytelling",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "1, 4 and 8–9 min",
+    "stage": "observed",
+    "tags": [
+      "pacing",
+      "story",
+      "music"
+    ],
+    "observation": "The tutorial separates building an audio foundation, changing pace and using musical accents.",
+    "use": "Change the rate at which new information arrives before a reveal.",
+    "risk": "Decorating every beat can flatten the contrast.",
+    "test": "Keep the music fixed. Compare one longer hold followed by three short actions with evenly spaced shots."
+  },
+  {
+    "kind": "lesson",
+    "key": "inventory-as-setup",
+    "source": "https://www.youtube.com/watch?v=D6N_0QChktI&t=137s",
+    "title": "Sleepy Charlie · Editing and Q&A",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "2–3 min",
+    "stage": "observed",
+    "tags": [
+      "story",
+      "comedy",
+      "coverage"
+    ],
+    "observation": "The room inventory illustrates how coverage can be planned around narration.",
+    "use": "Give one mundane detail a job in a later joke.",
+    "risk": "Extra inventory delays the first problem.",
+    "test": "Remove the props in turn. Keep the one whose absence weakens the callback."
+  },
+  {
+    "kind": "lesson",
+    "key": "reaction-timing",
+    "source": "https://www.youtube.com/watch?v=o1kDjW1xXSQ&t=520s",
+    "title": "Tommy DeWitt · When to cut",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "1–3 and 6–9 min",
+    "stage": "observed",
+    "tags": [
+      "pacing",
+      "eye trace",
+      "dialogue"
+    ],
+    "observation": "A look and the timing of a reaction offer different cut points from a completed sentence.",
+    "use": "Let a listener show the cost of what was said.",
+    "risk": "An early reaction can invent surprise or reverse cause and effect.",
+    "test": "Screen cuts on the last word and on the first visible reaction. Ask what the listener knew."
+  },
+  {
+    "kind": "lesson",
+    "key": "one-take-proof",
+    "source": "https://www.youtube.com/watch?v=v12aSIZIXUs&t=2001s",
+    "title": "Y Combinator · Product demos",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "35:42–37 min",
+    "stage": "observed",
+    "tags": [
+      "product",
+      "demo",
+      "claims"
+    ],
+    "observation": "A continuous hands-free demo contains distinct decisions even without picture cuts.",
+    "use": "Keep a contested action and the resulting state in a single credible take.",
+    "risk": "A tiny UI result may survive continuity but fail comprehension.",
+    "test": "View on a phone. Name the prior state, operator, action and changed state from one play."
+  },
+  {
+    "kind": "lesson",
+    "key": "motivated-push",
+    "source": "https://www.youtube.com/watch?v=FZS0olGLPIw&t=65s",
+    "title": "Herman Huang · Motivated transitions",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "1–2 min",
+    "stage": "observed",
+    "tags": [
+      "transition",
+      "camera",
+      "focus"
+    ],
+    "observation": "The comparison uses camera-led reveals to distinguish a motivated move.",
+    "use": "The incoming close-up answers something visible in the wider view.",
+    "risk": "A push without new evidence feels like a reset.",
+    "test": "Compare the zoom with an immediate cut. Ask what question prompted the change in scale."
+  },
+  {
+    "kind": "lesson",
+    "key": "match-path",
+    "source": "https://www.youtube.com/watch?v=CWb6ldBOhNE&t=184s",
+    "title": "Karl Shakur · Match cuts",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "2:18 and 6:42",
+    "stage": "observed",
+    "tags": [
+      "motion",
+      "match cut",
+      "tracking"
+    ],
+    "observation": "A fixed circular guide solves registration while a car demonstrates a moving path.",
+    "use": "Choose still registration or moving continuation from the subject’s actual trajectory.",
+    "risk": "Pinning a moving object causes a one-frame stall.",
+    "test": "Mark the last three centers and forecast the first incoming center. Compare at real speed."
+  },
+  {
+    "kind": "lesson",
+    "key": "velocity-before-blur",
+    "source": "https://www.youtube.com/watch?v=rLU8DswsFwc&t=172s",
+    "title": "HOBO Ae · After Effects flow",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "Visual sequence around the rider and car",
+    "stage": "observed",
+    "tags": [
+      "motion",
+      "after effects",
+      "flow"
+    ],
+    "observation": "Steep timing curves, edge treatments and directional blur are visible in the breakdown.",
+    "use": "Preserve a traveling gesture across two independently built shots.",
+    "risk": "Streaks and mirrored edges can hide a wrong direction or bad frame coverage.",
+    "test": "Review the cut with blur off, inspect both edge frames and then restore the intended shutter."
+  },
+  {
+    "kind": "lesson",
+    "key": "exposure-echo",
+    "source": "https://www.youtube.com/watch?v=XWalJh17XPQ&t=248s",
+    "title": "aaronWORLDD · Flash transition",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "2–5 min",
+    "stage": "observed",
+    "tags": [
+      "transition",
+      "light",
+      "texture"
+    ],
+    "observation": "Exposure changes, overlays and a lingering face are built as separate layers.",
+    "use": "A brief optical trace reinforces a memory or point of view.",
+    "risk": "A bright flash can conceal the subject or produce uncomfortable repetition.",
+    "test": "Compare a single controlled afterimage with a direct cut. Remove added light that erases the evidence."
+  },
+  {
+    "kind": "lesson",
+    "key": "material-clock",
+    "source": "https://www.youtube.com/watch?v=tsGB-DIwZbo&t=316s",
+    "title": "Creative Mind new journey · Motion graphics",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "Around 8 min",
+    "stage": "observed",
+    "tags": [
+      "motion",
+      "material",
+      "texture"
+    ],
+    "observation": "The main movement and surface texture can change at different rates. A drifting element was rejected.",
+    "use": "Carry a tactile surface through a transformation.",
+    "risk": "Random drift turns a deliberate texture into a distraction.",
+    "test": "Lock geometry, vary only the texture cadence and compare how stable the object feels."
+  },
+  {
+    "kind": "lesson",
+    "key": "grade-from-tone",
+    "source": "https://www.youtube.com/watch?v=RNwucCAbc-Q&t=186s",
+    "title": "Andrew · Color grading",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "Contrast and grain demonstrations",
+    "stage": "observed",
+    "tags": [
+      "color",
+      "light",
+      "grain"
+    ],
+    "observation": "The grade establishes tonal relationships before narrowing the palette. Grain changes with scale.",
+    "use": "Match real footage to a graphic field without damaging product colors.",
+    "risk": "Compression and a recorded display distort color judgments.",
+    "test": "Review grayscale first, then sample the accent at output size. Judge grain again after compression."
+  },
+  {
+    "kind": "lesson",
+    "key": "function-of-foley",
+    "source": "https://www.youtube.com/watch?v=JOm_EqBoW0M&t=584s",
+    "title": "Tim Runia · Story sounds",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "Near 10 min",
+    "stage": "observed",
+    "tags": [
+      "sound",
+      "foley",
+      "emphasis"
+    ],
+    "observation": "The layered replay distinguishes movement, anticipation and emphasis.",
+    "use": "Layer a small contact, an approach and a room response.",
+    "risk": "A stack of generic hits makes unrelated actions feel identical.",
+    "test": "Solo each layer and remove it. Keep a sound only if the action or perspective changes."
+  },
+  {
+    "kind": "lesson",
+    "key": "score-and-space",
+    "source": "https://www.youtube.com/watch?v=MrDjaN-Fos0&t=286s",
+    "title": "Christopher Balladarez · Cinematic sound",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "4–5 and 24–27 min",
+    "stage": "observed",
+    "tags": [
+      "sound",
+      "music",
+      "atmosphere"
+    ],
+    "observation": "The summit passage uses a handoff between musical layers.",
+    "use": "Carry emotional continuity as a new location or idea arrives.",
+    "risk": "Long tails hide a soft spoken turn.",
+    "test": "Audition a sustained texture against open room tone, at matched dialogue level."
+  },
+  {
+    "kind": "lesson",
+    "key": "rhythm-through-cuts",
+    "source": "https://www.youtube.com/watch?v=c0YINYT4Ozw&t=777s",
+    "title": "Skymography · Sound design",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "13:06–13:16",
+    "stage": "observed",
+    "tags": [
+      "sound",
+      "rhythm",
+      "editing"
+    ],
+    "observation": "An early picture cut is separated from the click on the timeline.",
+    "use": "Maintain one action rhythm across uneven cuts.",
+    "risk": "Moving a contact sound off the actual action suggests a false cause.",
+    "test": "Lock the mechanism to its physical contact. Trim only the picture entry around it."
+  },
+  {
+    "kind": "lesson",
+    "key": "preserve-tails",
+    "source": "https://www.youtube.com/watch?v=x7DITSVQChM&t=416s",
+    "title": "Gaku Lange · Sound design",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "Around 7 min",
+    "stage": "observed",
+    "tags": [
+      "sound",
+      "music",
+      "dialogue"
+    ],
+    "observation": "A dedicated lane carries sound tails across edits.",
+    "use": "Let one acoustic environment lead into another.",
+    "risk": "A full tail can wash out a new syllable or confuse geography.",
+    "test": "Compare a clean stop against a short tail that ends before the next important word."
+  },
+  {
+    "kind": "lesson",
+    "key": "moving-perspective",
+    "source": "https://www.youtube.com/watch?v=1SzotB2c7m8&t=646s",
+    "title": "Elliott Sauvage · Car ad",
+    "coverage": "Earlier tutorial study, muted playback and sampled frames. Audio observations use instruction and timelines.",
+    "moment": "11:18–12:10",
+    "stage": "observed",
+    "tags": [
+      "sound",
+      "foley",
+      "camera"
+    ],
+    "observation": "A vehicle pass is organized into approach, crossing and departure.",
+    "use": "Describe a moving source in relation to a fixed listener.",
+    "risk": "Panning every layer together moves the background with the source.",
+    "test": "Keep the room fixed and move one source. Check mono for the same sense of approach."
+  },
+  {
+    "kind": "lesson",
+    "key": "promise-to-proof",
+    "source": "https://x.com/dchernyshuk/status/2132843830336700657",
+    "title": "Skale · Launch scripts",
+    "coverage": "Earlier article study.",
+    "moment": "Written launch breakdown",
+    "stage": "observed",
+    "tags": [
+      "product",
+      "claims",
+      "launch"
+    ],
+    "observation": "One user promise can govern the visual structure of an entire launch film.",
+    "use": "Trace a product claim into a visible change.",
+    "risk": "A rapid feature list makes the buyer invent the benefit.",
+    "test": "Replace each feature noun with the action and outcome a buyer could demonstrate."
+  },
+  {
+    "kind": "lesson",
+    "key": "physical-source",
+    "source": "https://x.com/actuallyvetted/status/2068044580822368455",
+    "title": "VETTED · Fixe Studio",
+    "coverage": "Earlier article study.",
+    "moment": "Written production breakdown",
+    "stage": "observed",
+    "tags": [
+      "material",
+      "light",
+      "generated"
+    ],
+    "observation": "Physical source treatment gives generated inserts a concrete material reference.",
+    "use": "Match an invented environment to a real product.",
+    "risk": "Inconsistent edge falloff or illegible packaging can reveal the seam.",
+    "test": "Compare the cut in compressed delivery size, with the real label held beside the insert."
+  },
+  {
+    "kind": "lesson",
+    "key": "silent-symbol",
+    "source": "https://x.com/actuallyvetted/status/2052724566179610766",
+    "title": "VETTED · Red5",
+    "coverage": "Earlier article study.",
+    "moment": "Written studio interview",
+    "stage": "observed",
+    "tags": [
+      "type",
+      "motion",
+      "brand"
+    ],
+    "observation": "The interview relates readable silent typography to motion and symbolism.",
+    "use": "A symbol should become legible before becoming decorative.",
+    "risk": "The metaphor can be remembered without the brand.",
+    "test": "Mute playback and ask both what the symbol meant and whom it belonged to."
+  },
+  {
+    "kind": "lesson",
+    "key": "structure-before-sourcing",
+    "source": "https://quickest-seed-e77.notion.site/GTE-video-breakdown-2a801074825d80aba27dda3393469379",
+    "title": "Beech · GTE",
+    "coverage": "Earlier selected audio and picture excerpts.",
+    "moment": "6:04 and around 7:30",
+    "stage": "observed",
+    "tags": [
+      "coverage",
+      "story",
+      "compositing"
+    ],
+    "observation": "The breakdown moves from editorial structure into sourcing and layering.",
+    "use": "Find the minimum required action before commissioning a plate.",
+    "risk": "A compelling stock clip can reshape the story around available imagery.",
+    "test": "Write the action into the empty slot first. Compare candidate clips with that same test."
+  },
+  {
+    "kind": "lesson",
+    "key": "editable-screen",
+    "source": "https://quickest-seed-e77.notion.site/GTA-video-breakdown-23801074825d80b6b155f1571f27f653",
+    "title": "Beech · Whop action spot",
+    "coverage": "Earlier selected audio and picture excerpts.",
+    "moment": "5:27–5:44",
+    "stage": "observed",
+    "tags": [
+      "after effects",
+      "product",
+      "layout"
+    ],
+    "observation": "Separate screen designs and visual assets are visible in the breakdown.",
+    "use": "Keep crucial interface text editable through camera and format changes.",
+    "risk": "Baking overlays into footage forces another render when terms change.",
+    "test": "Swap the longest approved text and verify the width, baseline and settle time."
+  },
+  {
+    "kind": "lesson",
+    "key": "hold-the-result",
+    "source": "https://quickest-seed-e77.notion.site/Whop-2b-video-breakdown-2af01074825d80469a8ee66daa1113f6",
+    "title": "Beech · Whop milestone",
+    "coverage": "Earlier selected audio and picture excerpts.",
+    "moment": "10:17–10:19.7",
+    "stage": "observed",
+    "tags": [
+      "pacing",
+      "type",
+      "reading"
+    ],
+    "observation": "The counter settles near 10:18.7 before the logo takes over about a second later.",
+    "use": "Protect the stable result at the end of a fast animation.",
+    "risk": "Measuring from the entrance overstates how long the answer is readable.",
+    "test": "Start timing at the last changed digit. Compare recall after two different stable holds."
+  }
+]

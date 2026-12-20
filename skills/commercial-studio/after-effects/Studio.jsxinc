@@ -1,0 +1,139 @@
+// ES3. Include inside an IIFE. No actions until called.
+var Studio = (function () {
+    function check(ok, why) { if (!ok) throw Error(why); }
+    function finite(x) { return typeof x === "number" && isFinite(x); }
+    function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
+    function frames(c) { return Math.round(c.duration / c.frameDuration); }
+    function pair(p) {
+        return p && p.length === 2 && finite(p[0]) && finite(p[1]) &&
+            p[0] >= 0 && p[0] <= 1 && p[1] >= 0 && p[1] <= 1;
+    }
+    // All geometry is in square pixels. Use a fixed source centre anchor.
+    function fit(sw, sh, cw, ch, point, aim, zoom, guard) {
+        check(finite(sw) && finite(sh) && finite(cw) && finite(ch) &&
+            sw > 0 && sh > 0 && cw > 0 && ch > 0, "Invalid source or comp size.");
+        check(pair(point) && pair(aim), "Use normalized coordinates in the range 0 to 1.");
+        check(finite(zoom) && zoom >= 1, "Zoom must be at least 1 times the cover scale.");
+        guard = guard || 0; // Add a small overscan for subpixel differences between eased curves.
+        var factor = Math.max((cw+2*guard) / sw, (ch+2*guard) / sh, Math.max(cw / sw, ch / sh) * zoom);
+        var w = sw * factor, h = sh * factor;
+        var left = clamp(aim[0] * cw - point[0] * w, cw + guard - w, -guard);
+        var top = clamp(aim[1] * ch - point[1] * h, ch + guard - h, -guard);
+        return {scale: factor * 100, x: left + w / 2, y: top + h / 2,
+            actual: [(left + point[0] * w) / cw, (top + point[1] * h) / ch]};
+    }
+    // Inspect the four comp corners in the plate's unrotated local frame.
+    // Positive value means pixels outside the transformed plate, along its axes.
+    function gap(sw, sh, cw, ch, anchor, pos, scale, angle) {
+        var a = angle * Math.PI / 180, co = Math.cos(a), si = Math.sin(a);
+        var x0 = -anchor[0] * scale[0] / 100, x1 = x0 + sw * scale[0] / 100;
+        var y0 = -anchor[1] * scale[1] / 100, y1 = y0 + sh * scale[1] / 100;
+        var k, x, y, u, v, worst = 0;
+        for (k = 0; k < 4; k++) {
+            x = (k % 2 ? cw : 0) - pos[0];
+            y = (k >= 2 ? ch : 0) - pos[1];
+            u = x * co + y * si;
+            v = y * co - x * si;
+            worst = Math.max(worst, Math.min(x0,x1) - u, u - Math.max(x0,x1),
+                Math.min(y0,y1) - v, v - Math.max(y0,y1));
+        }
+        check(finite(worst), "Non-finite layer transform.");
+        return worst;
+    }
+    function easeList(n, influence) {
+        var list = [], i;
+        for (i = 0; i < n; i++) list.push(new KeyframeEase(0, influence));
+        return list;
+    }
+    function dim(prop) {
+        var pt = prop.propertyValueType;
+        if (pt === PropertyValueType.OneD) return 1;
+        if (pt === PropertyValueType.TwoD || pt === PropertyValueType.TwoD_SPATIAL) return 2;
+        if (pt === PropertyValueType.ThreeD || pt === PropertyValueType.ThreeD_SPATIAL) return 3;
+        throw Error("Use numeric 1D, 2D or 3D properties.");
+    }
+    // Only write previously static properties on newly created layers.
+    function tween(prop, t0, t1, from, to, depart, arrive) {
+        check(prop && !prop.numKeys && !prop.expressionEnabled &&
+            !(prop.isSeparationLeader && prop.dimensionsSeparated),
+            "Choose an unkeyed property without an active expression or split dimensions.");
+        check(finite(t0) && finite(t1) && t0 >= 0 && t1 > t0, "Invalid keyframe interval.");
+        check(finite(depart) && finite(arrive) && depart >= 0.1 && arrive >= 0.1 &&
+            depart <= 100 && arrive <= 100, "Invalid influence.");
+        var d = dim(prop), count = prop.isSpatial ? 1 : d, i;
+        if (d === 1) check(finite(from) && finite(to), "Expected two numeric values.");
+        else {
+            check(from && to && from.length === d && to.length === d, "Wrong keyframe dimensions.");
+            for (i = 0; i < d; i++) check(finite(from[i]) && finite(to[i]), "Invalid vector.");
+        }
+        prop.setValueAtTime(t0, from);
+        prop.setValueAtTime(t1, to);
+        var bez = KeyframeInterpolationType.BEZIER, zero = d === 3 ? [0,0,0] : [0,0];
+        for (i = 1; i <= 2; i++) {
+            prop.setInterpolationTypeAtKey(i, bez, bez);
+            if (prop.isSpatial) {
+                prop.setSpatialAutoBezierAtKey(i, false);
+                prop.setSpatialContinuousAtKey(i, false);
+                prop.setSpatialTangentsAtKey(i, zero, zero);
+            }
+            prop.setTemporalEaseAtKey(i, easeList(count, arrive), easeList(count, depart));
+        }
+    }
+    function pos(prop, x, y) { return dim(prop) === 3 ? [x,y,0] : [x,y]; }
+    function scale(prop, n) { return dim(prop) === 3 ? [n,n,100] : [n,n]; }
+    function mark(c, f, note) {
+        check(finite(f) && f === Math.floor(f) && f >= 0 && f < frames(c), "Marker out of bounds.");
+        var m = c.markerProperty, t = f * c.frameDuration;
+        if (m.numKeys && Math.abs(m.keyTime(m.nearestKeyIndex(t)) - t) < 0.5 * c.frameDuration) return false;
+        m.setValueAtTime(t, new MarkerValue(note));
+        return true;
+    }
+    function title(c, line, f) {
+        var l = c.layers.addText(line), tr = l.transform;
+        if (tr.position.isSeparationLeader && tr.position.dimensionsSeparated) tr.position.dimensionsSeparated = false;
+        var p = l.property("ADBE Text Properties").property("ADBE Text Document"), doc = p.value;
+        doc.resetCharStyle();
+        doc.fontSize = Math.round(Math.min(c.width, c.height) * 0.071);
+        doc.applyFill = true;
+        doc.fillColor = [1,1,1];
+        doc.applyStroke = false;
+        doc.tracking = -20;
+        doc.justification = ParagraphJustification.LEFT_JUSTIFY;
+        p.setValue(doc);
+        var r = l.sourceRectAtTime(0, false);
+        check(r.width > 0 && r.height > 0, "No visible title. Check text and available fonts.");
+        var n = Math.min(100, 82 * c.width / r.width, 14 * c.height / r.height);
+        tr.anchorPoint.setValue(pos(tr.anchorPoint, r.left + r.width / 2, r.top + r.height / 2));
+        tr.position.setValue(pos(tr.position, c.width / 2, c.height * 0.819));
+        tr.scale.setValue(scale(tr.scale, n));
+        l.inPoint = f * c.frameDuration;
+        l.name = "Headline  /  " + line;
+        return l;
+    }
+    function place(c, footage, point, aim, zoom, landing, line) {
+        check(footage.hasVideo && !footage.footageMissing, "Select a linked image or movie.");
+        check(footage.pixelAspect === 1 && c.pixelAspect === 1, "Square pixels required.");
+        check(footage.mainSource.isStill || footage.duration + .00001 >= c.duration,
+            "The selected clip ends before this composition.");
+        check(finite(landing) && landing === Math.floor(landing) && landing >= 1 &&
+            landing < frames(c), "Choose a landing inside the comp.");
+        var start = fit(footage.width, footage.height, c.width, c.height, point, aim, 1, 2);
+        var finish = fit(footage.width, footage.height, c.width, c.height, point, aim, zoom, 2);
+        var l = c.layers.add(footage);
+        l.startTime = 0;
+        l.inPoint = 0;
+        l.outPoint = c.duration;
+        l.name = "[cover] " + footage.name;
+        var tr = l.transform, t = landing * c.frameDuration;
+        if (tr.position.isSeparationLeader && tr.position.dimensionsSeparated) tr.position.dimensionsSeparated = false;
+        tr.anchorPoint.setValue(pos(tr.anchorPoint, footage.width/2, footage.height/2));
+        tween(tr.position, 0, t, pos(tr.position,start.x,start.y), pos(tr.position,finish.x,finish.y), 24, 65);
+        tween(tr.scale, 0, t, scale(tr.scale,start.scale), scale(tr.scale,finish.scale), 24, 65);
+        mark(c, 0, "Start");
+        mark(c, landing, "Land at " + Math.round(100*finish.actual[0]) + "% across, " +
+            Math.round(100*finish.actual[1]) + "% down");
+        if (line) title(c, line, landing);
+        return finish;
+    }
+    return {fit:fit, gap:gap, tween:tween, mark:mark, place:place, frames:frames};
+}());

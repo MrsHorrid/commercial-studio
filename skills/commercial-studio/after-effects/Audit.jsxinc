@@ -1,0 +1,104 @@
+// Read-only. Host objects are accessed through the active composition.
+function studioAudit(root) {
+    var seen = {}, lines = [], counts = {comp:0, plate:0, samples:0, title:0, skip:0};
+    var sampleLimit = 90000, useSelection = root.selectedLayers.length > 0;
+    function note(text) { lines.push(text); }
+    function skip(id,why) { counts.skip++; note("CHECK    " + id + "    " + why); }
+    function read(p,t) { return p.valueAtTime(t,false); }
+    function has(c,name) {
+        var g = c.property(name);
+        return g && g.numProperties > 0;
+    }
+    function inspectText(c,l,id,f) {
+        var t = f * c.frameDuration, tr = l.transform;
+        var a = read(tr.anchorPoint,t), p = read(tr.position,t), s = read(tr.scale,t);
+        var angle = read(tr.rotation,t)*Math.PI/180, cos = Math.cos(angle), sin = Math.sin(angle);
+        var r = l.sourceRectAtTime(t,false), x, y, X, Y, j, spill = 0;
+        if (!(r.width > 0 && r.height > 0)) { skip(id, "Empty headline at f" + f); return; }
+        for (j = 0; j < 4; j++) {
+            x = (r.left + (j%2 ? r.width : 0) - a[0]) * s[0] / 100;
+            y = (r.top + (j>=2 ? r.height : 0) - a[1]) * s[1] / 100;
+            X = p[0] + x*cos - y*sin;
+            Y = p[1] + x*sin + y*cos;
+            spill = Math.max(spill, -X, -Y, X-c.width, Y-c.height);
+        }
+        if (!isFinite(spill)) { skip(id, "Text transform could not be read."); return; }
+        counts.title++;
+        if (spill > .001) note("TYPE    " + id + "    f" + f +
+            "    Text box extends up to " + Math.ceil(spill) + " px outside the frame.");
+    }
+    function inspectPlate(c,l,id,start,end,candidate) {
+        var tr = l.transform, src = l.source, first = -1, last = -1, peak = 0, peakAt = -1;
+        var t, f, bad = 0, deficit;
+        if (src.pixelAspect !== 1 || c.pixelAspect !== 1) { skip(id, "Non-square pixels."); return; }
+        if (end-start > sampleLimit-counts.samples) { skip(id,"Audit budget reached. Open the scene and check this plate alone."); return; }
+        for (f = start; f < end; f++) {
+            t = f*c.frameDuration;
+            deficit = Studio.gap(src.width,src.height,c.width,c.height,
+                read(tr.anchorPoint,t), read(tr.position,t), read(tr.scale,t), read(tr.rotation,t));
+            counts.samples++;
+            if (deficit > .001) {
+                if (first < 0) first = f;
+                last = f; bad++;
+                if (deficit > peak) { peak = deficit; peakAt = f; }
+            }
+        }
+        counts.plate++;
+        var tag = candidate ? "CANDIDATE" : "PLATE";
+        if (bad) note(tag + "    " + id + "    " + bad + " uncovered frames, first f" +
+            first + ", last f" + last + ". Max " + Math.ceil(peak) + " px at f" + peakAt +
+            ". Centred cover at 0 degrees needs " +
+            (Math.max(c.width/src.width,c.height/src.height)*100).toFixed(1) + "%.");
+    }
+    function scanLayer(c,l,id) {
+        var src = l.source;
+        if (src && src.footageMissing) { note("MISSING    " + id + "    " + src.name); return; }
+        if (src && src instanceof CompItem) walk(src);
+        if (!l.enabled || l.guideLayer || l.nullLayer || l.adjustmentLayer) return;
+        var text = l instanceof TextLayer;
+        var tag = /\[cover\]/i.test(l.name + " " + (l.comment || ""));
+        var selected = c === root && l.selected;
+        var plate = src && src.hasVideo && src.width > 0 && src.height > 0;
+        var auto = !useSelection && !tag && !selected && plate && src instanceof FootageItem &&
+            !src.mainSource.isStill && Math.abs(src.width*c.height/(src.height*c.width)-1) < .002;
+        if (!(text || tag || selected || auto)) return;
+        if (!(text || plate)) { skip(id,"No rectangular video source."); return; }
+        var start = Math.max(0, Math.ceil(l.inPoint/c.frameDuration-.00001));
+        var end = Math.min(Studio.frames(c), Math.ceil(l.outPoint/c.frameDuration-.00001));
+        if (end <= start) { skip(id, "No visible frames in comp."); return; }
+        var tr = l.transform;
+        if (l.parent || l.threeDLayer || (l.collapseTransformation && !text && src instanceof CompItem) ||
+            (tr.position.isSeparationLeader && tr.position.dimensionsSeparated)) {
+            skip(id, "Inspect parented, 3D, collapsed or split-position geometry manually."); return;
+        }
+        if (has(l,"ADBE Mask Parade") || has(l,"ADBE Effect Parade") || l.hasTrackMatte)
+            note("REVIEW    " + id + "    Masks, effects or mattes can change the measured bounds.");
+        var props = [tr.position,tr.scale,tr.anchorPoint,tr.rotation,tr.opacity];
+        if (text) props.push(l.property("ADBE Text Properties").property("ADBE Text Document"));
+        for (var i = 0; i < props.length; i++)
+            if (props[i] && props[i].expressionError)
+                note("EXPRESSION    " + id + "    " + props[i].name + "    " + props[i].expressionError);
+        if (text) inspectText(c,l,id,Math.floor((start+end-1)/2));
+        else inspectPlate(c,l,id,start,end,auto);
+    }
+    function walk(c) {
+        if (seen["comp" + c.id]) return;
+        seen["comp" + c.id] = true; counts.comp++;
+        var i,l,id;
+        for (i = 1; i <= c.numLayers; i++) {
+            l = c.layer(i); id = c.name + "  /  " + i + "  " + l.name;
+            try { scanLayer(c,l,id); } catch(e) { skip(id,String(e)); }
+        }
+    }
+    walk(root);
+    if (!counts.plate) note("No plate coverage checked. Select a full-frame layer or add [cover] to its comment.");
+    if (!lines.length) note("No issues found in the sampled geometry. Check the picture at actual delivery size.");
+    var head = ["Composition audit   /   " + root.name,
+        counts.comp+" comps    "+counts.plate+" plates    "+counts.samples+" plate frames    "+
+        counts.title+" title midpoints    "+counts.skip+" skips",
+        "Local frame numbers start at zero. Each reachable comp is checked once.",
+        useSelection ? "Plate scope includes the root selection and [cover] tags." :
+            "Candidates include same-aspect video. A deliberate inset can show a gap.",
+        "Transform geometry only. Verify alpha, masks, readability and motion blur by eye.", ""];
+    return head.concat(lines).join("\r\n");
+}
