@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shot Direction"
+  short_description: "Turn a brief into timed, testable shot decisions"
+  default_prompt: "Use $studio-direction to plan the proof shot and design its opening, landing, sound and exit."

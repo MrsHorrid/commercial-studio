@@ -1,0 +1,24 @@
+[
+  {
+    "id": "R1",
+    "use": "record",
+    "origin": "Fictional workshop notice issued for this practice exercise",
+    "credit": "In-house exercise",
+    "locator": "Training copy, page 1, lines 2 and 3",
+    "observation": "Only the west entrance is closed for repair.",
+    "limit": "Fictional example. No evidence about any actual building.",
+    "rights": "own",
+    "basis": "Practice copy written for this example.",
+    "used_in_cut": false
+  },
+  {
+    "id": "A2",
+    "use": "illustration",
+    "origin": "Original diagram for practice",
+    "credit": "Workshop designer",
+    "observation": "The arrow shows how a visitor would walk around the closed entrance.",
+    "limit": "Illustrative route, no evidence of current access.",
+    "rights": "private-review",
+    "used_in_cut": false
+  }
+]

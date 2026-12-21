@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; img-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Nightjar · The cutting room</title>
+<style>
+:root{--paper:#f6f1e5;--ink:#112c3b;--body:#354954;--rust:#af351f;--line:#c8c4b6;--gold:#ffda97;--mono:Consolas,"Courier New",monospace;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{background:var(--paper);margin:0;color:var(--ink);font:16px/1.47 "Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,summary,a,input{touch-action:manipulation}
+button,summary{font:inherit;cursor:pointer;color:inherit}
+button{background:none;border:0;padding:0}
+button,a,summary,input{outline-offset:4px}
+:focus-visible{outline:3px solid #bf5327}
+button:hover,a:hover,summary:hover{color:var(--rust)}
+a{color:var(--body);text-decoration-thickness:1px;text-underline-offset:4px}
+svg{display:block;fill:currentColor;flex:none}
+[hidden]{display:none!important}
+p,h1,h2,h3{margin:0}
+.wrap{max-width:1080px;margin:auto;width:90%}
+.mono,.badge,time,kbd,.crumb,.label,.row>span{font:600 12px/1.25 var(--mono);letter-spacing:.075em;text-transform:uppercase}
+.mast,footer,.actions,.tools,.progress,.label,summary,.mast>span,.row,.film-controls{display:flex;align-items:center}
+.mast{justify-content:space-between;height:76px;border-bottom:1px solid var(--ink)}
+.mast>span{gap:11px}
+.mast svg{width:63px;color:var(--rust)}
+.wordmark{font:700 26px/1 var(--serif);letter-spacing:-1.1px}
+.crumb{font-weight:500;color:var(--body)}
+.bar{display:inline-block;width:4px;height:4px;background:var(--rust);border-radius:50%}
+main{display:grid;grid-template-columns:.97fr 1fr;gap:clamp(34px,6vw,86px);align-items:center;padding:clamp(22px,4.8vh,55px) 0}
+main.expanded{align-items:start}
+.viewer{position:sticky;top:20px;display:grid;place-items:center;background:#102532;border-radius:4px;isolation:isolate;min-width:0;overflow:hidden;background-image:linear-gradient(130deg,#203b47,#0e2532 65%)}
+.screen{height:clamp(440px,calc(100svh - 206px),788px);max-height:78vw;aspect-ratio:9/16;max-width:100%;position:relative;overflow:hidden;background:black;box-shadow:0 0 0 1px #ffffff09,0 0 40px #0004}
+video,.poster,.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#030711;display:block}
+video[hidden]{display:none}
+.cover{background:transparent;display:grid;place-items:center;color:var(--ink)}
+.cover:focus-visible{outline-offset:-5px}
+.circle{display:grid;place-items:center;height:62px;width:62px;border-radius:50%;background:var(--paper);box-shadow:0 4px 24px #03161945}
+.circle svg{width:23px;margin-left:4px}
+.cover.playing .circle{opacity:0}
+.cover.paused .circle{position:absolute;bottom:12px;right:12px;height:32px;width:32px;opacity:.8}
+.cover.paused .circle svg{width:13px;margin-left:2px}
+.viewer:fullscreen .cover.paused .circle{bottom:90px}
+.cover.playing:focus-visible .circle{opacity:.82}
+.cover.playing .circle svg{margin-left:0}
+.badge{position:absolute;top:14px;left:14px;display:grid;place-items:center;width:28px;height:28px;border:1px solid #ffedcf66;background:#102635cd;color:#fff5d8;border-radius:50%;pointer-events:none}
+.film-controls{position:absolute;bottom:18px;gap:20px;left:7%;width:86%;padding:12px 16px;background:#0c202eda;color:var(--paper);border-radius:8px;display:none}
+.film-controls button{padding:4px 10px}
+.film-controls button[aria-pressed=true]{color:var(--gold);box-shadow:0 1px var(--gold)}
+.film-controls button:last-child{margin-left:auto}
+.viewer:fullscreen{width:100%;height:100%;border-radius:0;background:#07141c}
+.viewer:fullscreen .screen{height:min(100vh,177.77vw);max-height:none}
+.viewer:fullscreen .film-controls{display:flex}
+.viewer:fullscreen.running:not(.awake){cursor:none}
+.viewer:fullscreen.running:not(.awake) .film-controls,.viewer:fullscreen.running:not(.awake) .badge{opacity:0;pointer-events:none}
+.deck{min-width:0;padding:6px 0}
+.label{color:var(--rust);gap:10px;letter-spacing:.14em}
+.label::before{content:"";width:27px;height:2px;background:var(--rust)}
+h1{font:400 clamp(53px,min(6.5vw,9vh),80px)/.99 var(--serif);letter-spacing:-.059em;margin:20px 0 18px}
+h1 i{font-weight:400;letter-spacing:-.05em}
+.intro{font-size:clamp(15px,1.25vw,18px);max-width:41ch;color:var(--body);line-height:1.55}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:clamp(19px,3.9vh,34px) 0 16px}
+.choice button{display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-radius:5px;padding:12px 14px;font-weight:600;font-size:17px}
+.choice button:hover{border-color:var(--ink)}
+.choice [aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pip{height:8px;width:8px;background:currentColor;border-radius:50%;opacity:.28}
+[aria-pressed=true] .pip{background:var(--gold);opacity:1}
+.progress{gap:15px;margin-top:10px}
+time{white-space:nowrap;font-size:12px;letter-spacing:0}
+.elapsed{color:var(--rust)}
+input{margin:0;min-width:0;width:100%;height:32px;accent-color:var(--rust);cursor:pointer;background:transparent;appearance:none}
+input::-webkit-slider-runnable-track{border-radius:2px;height:4px;background:linear-gradient(to right,var(--rust) 0 var(--p,0%),var(--line) var(--p,0%) 100%)}
+input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;margin-top:-4.5px;background:var(--rust)}
+input::-moz-range-track{height:4px;background:var(--line)}
+input::-moz-range-thumb{background:var(--rust);border:0;border-radius:50%}
+input::-moz-range-progress{height:4px;background:var(--rust)}
+.actions{justify-content:space-between;gap:12px;margin:7px 0 17px}
+.tools{gap:4px}
+.icon{display:grid;place-items:center;width:40px;height:42px;border-radius:4px}
+.icon:hover{background:#ebe2d2}
+.icon svg,.lead svg{width:21px;height:21px}
+.lead{display:flex;align-items:center;gap:10px;min-width:106px;height:46px;color:var(--rust);font-weight:700}
+.lead:hover{color:var(--ink)}
+.help{font-size:13px;color:#4e5a5e;line-height:1.6;margin:0 0 22px}
+kbd{display:inline-block;border:1px solid var(--line);box-shadow:0 1px #cec9b9;font-size:11px;padding:2px 5px;margin:1px 2px 1px 0;border-radius:4px;font-weight:500}
+details{border-top:1px solid var(--line)}
+summary{justify-content:space-between;padding:20px 1px 13px;font-weight:650;list-style:none;font-size:16px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-size:26px;font-weight:300;line-height:1}
+details[open] summary:after{content:"−"}
+.inner{padding-bottom:10px}
+.inner p{font-size:15px;color:var(--body);margin:6px 0 15px}
+.inner strong{color:var(--ink)}
+.row{gap:2px;margin-bottom:4px}
+.row>span{width:17px;flex:none}
+.row button{height:31px;color:white;display:flex;align-items:center;justify-content:center;background:#2a4958;font:12px var(--mono);border-radius:2px;min-width:0}
+.row button:nth-child(odd){background:#496571}
+.row button:hover,.row button[aria-current=true]{background:var(--rust)}
+.rail{position:relative;margin:18px 0 12px}
+.playhead{position:absolute;top:-4px;bottom:-4px;left:19px;right:0;pointer-events:none}
+.playhead::before{content:"";position:absolute;top:0;bottom:0;left:var(--pos,0%);width:2px;background:var(--gold);box-shadow:0 0 2px #4b2509}
+#selection{font-size:13px;min-height:22px;font-family:var(--mono);color:var(--rust)}
+#note{min-height:68px}
+.moments{border-top:1px solid var(--line);margin:19px 0}
+.moments button{display:grid;align-items:baseline;gap:12px;grid-template-columns:64px 1fr 18px;width:100%;text-align:left;border-bottom:1px solid var(--line);padding:12px 0}
+.moments time{color:var(--rust);font-size:11px}.moments b{font-size:14px;font-weight:600}
+.moments button span{text-align:right;font-size:13px}
+#msg{color:var(--rust);padding:10px 0}
+footer{justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:19px 0 25px}
+footer a{font-size:13px}footer a+a{margin-left:17px}
+footer .mono{font-size:11px;letter-spacing:.09em;color:var(--body);font-weight:400}
+@media(min-width:761px) and (max-height:760px){
+.mast{height:56px}main{padding:18px 0}.screen{height:calc(100svh - 159px);min-height:416px}
+h1{font-size:clamp(48px,7.5vh,62px);margin:12px 0 11px}
+.intro{font-size:15px}.choice{margin:18px 0 5px}.choice button{padding:9px}
+.actions{margin:1px 0 6px}.help{margin-bottom:13px}summary{padding:13px 0 7px}
+}
+@media(max-width:760px){
+.wrap{width:min(91%,530px)}.mast{height:53px}.wordmark{font-size:21px}
+.mast svg{width:47px}.mast>span{gap:7px}.crumb{font-size:10px;letter-spacing:.005em}
+main{display:flex;flex-direction:column;gap:0;padding:13px 0 12px}.viewer,.deck{width:100%}.viewer{position:relative;top:0}
+.screen{height:clamp(245px,51svh,610px);max-height:140vw}
+.deck{display:flex;flex-direction:column;padding:0}
+.label{display:none}
+h1{font-size:clamp(26px,8.3vw,44px);line-height:1.1;letter-spacing:-.045em;margin:15px 0 6px}
+h1 br{display:none}
+.intro{font-size:14px;line-height:1.43;max-width:unset}
+.choice{margin:14px 0 4px}.choice button{padding:9px 8px;font-size:15px}
+.progress{margin:2px 0;gap:12px}.actions{margin:0 0 7px}.lead{min-width:78px}
+.help{display:none}summary{padding:15px 0 7px}.circle{width:48px;height:48px}.circle svg{width:18px}
+footer{padding-top:12px}footer .mono{font-size:10px}.tools{gap:0}.icon{width:36px;height:40px}
+}
+@media(max-width:465px){.mast .bar,.cutroom{display:none}.crumb{white-space:nowrap}}
+@media(max-width:760px) and (max-height:700px){.screen{height:45svh}.mast{height:45px}.intro{font-size:13px}.choice{margin-top:9px}h1{margin-top:10px}}
+@media(max-width:365px){.icon{width:32px}.actions{gap:4px}.lead{font-size:14px;gap:5px}}
+@media(prefers-reduced-motion:no-preference){button,.circle,.film-controls{transition:background .16s,color .16s,opacity .18s}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol viewBox="0 0 24 24" id="i-play"><path d="M5 2 22 12 5 22Z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-pause"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-back"><path d="M4 5h2v14H4zM19 5 8 12l11 7Z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-next"><path d="M18 5h2v14h-2zM5 5l11 7-11 7Z"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-replay"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-full"><path fill="none" stroke="currentColor" stroke-width="2" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-sound"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol viewBox="0 0 24 24" id="i-muted"><path d="M2 9h4l6-5v16l-6-5H2Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 9 5 6m0-6-5 6"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header class="mast">
+<span class="wordmark"><svg viewBox="-100 -40 200 70" aria-hidden="true"><path d="M-98-21-24-19 0 2 24-19 98-21 74-7 33-7 0 26-33-7-74-7ZM37-1H68L53 8H27ZM-37-1H-68L-53 8H-27ZM0-38 5-24 19-20 5-16 0-2-5-16-19-20-5-24Z"/></svg>Nightjar</span>
+<span class="crumb"><span class="cutroom">The cutting room</span><i class="bar"></i>18 s &nbsp; / &nbsp; 25 fps</span>
+</header>
+<main id="main">
+<section class="viewer" id="viewer" aria-label="Nightjar screening">
+<div class="screen">
+<video id="A" src="Nightjar-A.mp4" playsinline preload="auto" aria-label="Nightjar cut A"></video>
+<video id="B" src="Nightjar-B.mp4" playsinline preload="auto" aria-label="Nightjar cut B" hidden></video>
+<img class="poster" id="poster" alt="A red sleeper train arriving under the station lights" src="Departure.jpg">
+<button class="cover" id="cover" aria-label="Play cut A"><span class="circle"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-play"/></svg></span></button>
+</div>
+<span id="badge" class="badge" aria-hidden="true">A</span>
+<div class="film-controls"><button data-cut="A" aria-pressed="true">A</button><button data-cut="B" aria-pressed="false">B</button><time id="largeTime">00:00</time><button id="closefull">Exit</button></div>
+</section>
+<section class="deck" aria-label="Edit comparison">
+<p class="label">An editing study</p>
+<h1>Two cuts. <br><i>One night.</i></h1>
+<p class="intro">Same eight shots. Same running time. Watch both with sound, then switch mid-scene. Which cut makes you want to take the train?</p>
+<div class="choice" role="group" aria-label="Choose a cut">
+<button data-cut="A" aria-pressed="true"><i class="pip"></i> Cut A</button>
+<button data-cut="B" aria-pressed="false"><i class="pip"></i> Cut B</button>
+</div>
+<div class="progress"><time class="elapsed" id="now" title="Seconds and frames">00:00</time>
+<input type="range" min="0" max="449" value="0" id="scrub" aria-label="Film position in frames">
+<time title="18 seconds, 0 frames">18:00</time></div>
+<div class="actions">
+<button class="lead" id="play"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Play A</span></button>
+<div class="tools">
+<button class="icon" id="prev" title="One frame back (←)" aria-label="One frame back"><svg><use href="#i-back"/></svg></button>
+<button class="icon" id="next" title="One frame forward (→)" aria-label="One frame forward"><svg><use href="#i-next"/></svg></button>
+<button class="icon" id="replay" title="Play from the beginning (R)" aria-label="Play from the beginning"><svg><use href="#i-replay"/></svg></button>
+<button class="icon" id="sound" title="Mute (M)" aria-label="Mute"><svg><use href="#i-sound"/></svg></button>
+<button class="icon" id="full" title="Full screen (F)" aria-label="Full screen"><svg><use href="#i-full"/></svg></button>
+</div></div>
+<p id="msg" role="status" hidden></p>
+<noscript>Open the two MP4 files below to watch the films without JavaScript.</noscript>
+<p class="help"><kbd>1</kbd><kbd>2</kbd> switch cuts &nbsp; <kbd>Space</kbd> play &nbsp; <kbd>←</kbd><kbd>→</kbd> step a frame</p>
+<details id="notes">
+<summary>Director’s notes</summary>
+<div class="inner">
+<p><strong>A sells the route.</strong> A ticket opens the film. Nine even beats give the itinerary and a separate end card room to read.</p>
+<p><strong>B sells a night off.</strong> A clock opens the film. We hurry to catch the train, then the lamp clicks off and the rhythm changes. The last view gets nearly four seconds.</p>
+<div class="rail" aria-label="Shot lengths to scale">
+<div class="row" id="trackA"><span>A</span></div>
+<div class="row" id="trackB"><span>B</span></div>
+<div class="playhead" id="head"></div>
+</div>
+<p id="selection"></p><p id="note"></p>
+<p>Choose a numbered shot to inspect its first frame. Play these joins to hear the difference.</p>
+<div class="moments">
+<button data-moment="A 0"><time>A 00:00</time><b>Start with the destination</b><span>▶</span></button>
+<button data-moment="B 38"><time>B 01:13</time><b>Turn a hole into a headlight</b><span>▶</span></button>
+<button data-moment="B 100"><time>B 04:00</time><b>Cross the carriage wall by ear</b><span>▶</span></button>
+<button data-moment="B 158"><time>B 06:08</time><b>Let the switch stop the beat</b><span>▶</span></button>
+<button data-moment="B 247"><time>B 09:22</time><b>Bring back the clock, then the window</b><span>▶</span></button>
+<button data-moment="A 350"><time>A 14:00</time><b>Give the name its own screen</b><span>▶</span></button>
+<button data-moment="B 350"><time>B 14:00</time><b>Leave us in the mountains</b><span>▶</span></button>
+</div>
+<p>I’d use A for a viewer looking up a route. For someone who needs a break, I’d run B. Try each on mute before you decide how much of the difference came from sound.</p>
+<p>The clock shows seconds and frames at 25 fps. These two treatments change picture order, trims, titles, music and sound together. They illustrate a creative choice. Both were made by the same editor.</p>
+</div></details>
+</section>
+</main>
+<footer><span class="mono">Commercial Studio &nbsp; / &nbsp; 04</span><span><a href="Nightjar-A.mp4">Open A · MP4</a><a href="Nightjar-B.mp4">Open B · MP4</a></span></footer>
+</div>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const rate=25, length=450;
+const story={
+ A:[
+ [0,"Ticket","The route comes first. Passenger details, mark and destination share one object. The punch punctuates the end of the shot."],
+ [50,"Departure","Read the board after the ticket. Two seconds establishes a rhythm as regular as the timetable."],
+ [100,"Platform","The train is already recognizable. The broadside at the end takes us to the compartment."],
+ [150,"Compartment","The first promise gets its own beat. The reading lamp goes out just before the cut."],
+ [200,"Crossing","Overhead geography takes over as soon as the room goes dark. Listen to how quickly the next pulse arrives."],
+ [250,"Arrival","The same clock returns in daylight. The change of time compresses a whole night."],
+ [300,"Window","A second line answers the first. The cabin gives the view a human scale."],
+ [350,"Viaduct","See the whole train and its destination together for two seconds."],
+ [400,"End card","The invitation stands by itself. This gives the name the cleanest possible read and ends the movement."]
+ ],
+ B:[
+ [0,"Departure","Enter mid-flip. We meet a deadline before we know the route. The mechanism sets up the first few cuts."],
+ [31,"Ticket","Follow the red punch. The round opening fills the middle of the frame as the train starts to sound."],
+ [69,"Platform","The hole becomes a headlight. Step back one frame. The eye barely needs to travel, even as the world changes scale."],
+ [119,"Compartment","Keep the wheels but take away their sharp edge. At frame 175 the light and the pulse go together. Stay for the curtains."],
+ [213,"Crossing","From the last sliver of city light to a beam in the snow. The train does the work while the passenger rests."],
+ [258,"Arrival","Recognize the old board by its sound and face. The time on it has changed. A new location needs no explanatory card."],
+ [295,"Window","The same room opens onto a new world. Notice when the first mountain becomes visible and when the words arrive."],
+ [352,"Viaduct","A tree briefly hides the destination. Let the view open and the train move before the name arrives. Keep the journey alive under the last line."]
+ ]
+};
+const cuts=[...document.querySelectorAll("[data-cut]")];
+const shots={A:[],B:[]};
+let selected="A",silent=false,started=false,dragging=false,resume=false,token=0,timer=0,lastShot="",raf=0;
+const movie=()=>$(selected);
+const two=n=>String(n).padStart(2,"0");
+function clock(f){return two(Math.floor(f/rate))+":"+two(f%rate)}
+function frame(){return Math.max(0, Math.min(length-1, Math.floor(movie().currentTime*rate+.0001)))}
+function message(s){$("msg").hidden=!s;$("msg").textContent=s}
+function showFrame(f){
+ const atEnd=movie().ended && !dragging;
+ $("now").textContent=$("largeTime").textContent=clock(atEnd?length:f);
+ if(!dragging)$("scrub").value=f;
+ $("scrub").setAttribute("aria-valuetext",Math.floor(f/rate)+" seconds, "+(f%rate)+" frames");
+ const progress=100*f/(length-1)+"%";
+ $("scrub").style.setProperty("--p",progress);
+ $("head").style.setProperty("--pos",progress);
+ const row=story[selected];
+ let i=row.length-1;
+ while(i && row[i][0]>f)i--;
+ if(lastShot===selected+i)return;
+ lastShot=selected+i;
+ for (const tag of ["A","B"])shots[tag].forEach((btn,k)=>btn.setAttribute("aria-current",String(tag===selected && i===k)));
+ const [start,name,note]=row[i];
+ const end=i===row.length-1?length:row[i+1][0];
+ $("selection").textContent=selected+" / "+name+"  ·  "+clock(start)+"–"+clock(end);
+ $("note").textContent=note;
+}
+function animate(){
+ cancelAnimationFrame(raf);
+ if(!dragging)showFrame(frame());
+ if(!movie().paused&&!movie().ended)raf=requestAnimationFrame(animate);
+}
+function refresh(){
+ const v=movie(),playing=!v.paused&&!v.ended;
+ const act=playing?"Pause":v.ended?"Replay":"Play";
+ $("badge").textContent=selected;
+ cuts.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cut===selected)));
+ $("cover").setAttribute("aria-label",act+" cut "+selected);
+ $("play").querySelector("span").textContent=act+" "+selected;
+ $("viewer").classList.toggle("running",playing);
+ $("cover").classList.toggle("playing",playing);
+ $("cover").classList.toggle("paused",started&&!playing&&!v.ended);
+ for(const key of ["cover","play"])$(key).querySelector("use").setAttribute("href",playing?"#i-pause":v.ended?"#i-replay":"#i-play");
+ $("poster").hidden=started;
+ $("sound").querySelector("use").setAttribute("href",silent?"#i-muted":"#i-sound");
+ $("sound").title=(silent?"Unmute":"Mute")+" (M)";
+ $("sound").setAttribute("aria-label",silent?"Unmute":"Mute");
+ animate();
+}
+function missing(){
+ message("Keep both Nightjar MP4s beside Compare.html in the extracted folder. You can also open the two files below.");
+}
+function play(){
+ const v=movie();
+ if(v.error){missing();return}
+ if(v.ended||v.currentTime>=18)v.currentTime=0;
+ started=true; message("");
+ const id=++token;
+ v.muted=silent;
+ v.play().catch(e=>{
+  if(id!==token||e.name==="AbortError")return;
+  message("Press play once more or open the MP4 below.");refresh();
+ });
+ refresh();
+}
+function stop(){token++;movie().pause();refresh()}
+function toggle(){movie().paused?play():stop()}
+function seek(f){
+ const v=movie();
+ if(v.error){missing();return}
+ started=true;
+ f=Math.min(length-1,Math.max(0,Math.round(f)));
+ v.currentTime=(f+.05)/rate;
+ showFrame(f);
+ $("poster").hidden=true;
+}
+function skip(n){const target=frame()+n;stop();seek(target)}
+function change(tag,target,run){
+ const old=movie(),ended=old.ended;
+ const go=run===undefined?!old.paused:run;
+ const t=ended?0:old.currentTime;
+ if(tag===selected && target===undefined)return;
+ ++token;
+ old.pause();old.muted=true;old.hidden=true;
+ selected=tag;
+ const fresh=movie();
+ fresh.hidden=false;fresh.muted=silent;message("");
+ if(fresh.error)missing();
+ else if(target!==undefined)seek(target);
+ else if(started)fresh.currentTime=t;
+ if(go)play();else refresh();
+}
+function mute(){silent=!silent;movie().muted=silent;refresh()}
+function focusFilm(){
+ if(matchMedia("(max-width:760px)").matches)$("viewer").scrollIntoView({block:"start"});
+}
+function wake(){
+ $("viewer").classList.add("awake");
+ clearTimeout(timer);timer=setTimeout(()=>$("viewer").classList.remove("awake"),1900);
+}
+async function full(){
+ try {
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else if($("viewer").requestFullscreen)await $("viewer").requestFullscreen();
+  else if(movie().webkitEnterFullscreen)movie().webkitEnterFullscreen();
+  else throw Error("Unavailable");
+  wake();
+ }catch(e){message("Full screen is unavailable. Open the MP4 link below for native playback.")}
+}
+for(const tag of ["A","B"]){
+ const v=$(tag);
+ v.muted=tag!==selected;
+ for(const evt of ["play","playing","pause","ended","loadedmetadata","seeked","timeupdate"])
+  v.addEventListener(evt,()=>{if(movie()===v){if(evt==="timeupdate"){if(!dragging)showFrame(frame())}else refresh()}});
+ v.addEventListener("error",()=>{if(movie()===v)missing()});
+ story[tag].forEach(([start,title],i)=>{
+  const end=i===story[tag].length-1?length:story[tag][i+1][0];
+  const btn=document.createElement("button");
+  btn.style.flex=(end-start)+" 1 0";
+  btn.title=tag+" "+clock(start)+" · "+title;
+  btn.setAttribute("aria-label",btn.title);
+  btn.textContent=i+1;
+  btn.onclick=()=>{change(tag,start,false);focusFilm()};
+  $("track"+tag).append(btn);shots[tag].push(btn);
+ });
+}
+cuts.forEach(b=>b.onclick=()=>change(b.dataset.cut));
+for(const b of document.querySelectorAll("[data-moment]"))b.onclick=()=>{
+ const [cut,f]=b.dataset.moment.split(" ");change(cut,+f,true);focusFilm();
+};
+$("cover").onclick=$("play").onclick=toggle;
+$("replay").onclick=()=>change(selected,0,true);
+$("prev").onclick=()=>skip(-1);$("next").onclick=()=>skip(1);
+$("sound").onclick=mute;
+$("full").onclick=$("closefull").onclick=full;
+$("poster").onerror=()=>{$("poster").style.display="none"};
+$("viewer").addEventListener("pointermove",wake);
+$("viewer").addEventListener("pointerdown",wake);
+$("notes").addEventListener("toggle",()=>{$("main").classList.toggle("expanded",$("notes").open)});
+const bar=$("scrub");
+bar.addEventListener("pointerdown",()=>{resume=!movie().paused;dragging=true;stop()});
+bar.addEventListener("input",()=>{const goal=+bar.value;if(!dragging)stop();seek(goal)});
+function release(){if(!dragging)return;dragging=false;if(resume)play();else refresh()}
+bar.addEventListener("change",release);
+window.addEventListener("pointerup",release);
+window.addEventListener("pointercancel",release);
+document.addEventListener("keydown",e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.target===bar&&e.key.startsWith("Arrow"))return;
+ if(e.code==="Space"&&e.target instanceof Element&&e.target.matches("summary,button:focus-visible")&&e.target!==$("cover")&&e.target!==$("play"))return;
+ const cmd={"1":()=>change("A"),"2":()=>change("B")," ":toggle,ArrowRight:()=>skip(1),ArrowLeft:()=>skip(-1),
+ r:()=>change(selected,0,true),f:full,m:mute}[e.key.length===1?e.key.toLowerCase():e.key];
+ if(cmd){e.preventDefault();cmd();wake()}
+});
+refresh();
+if(movie().error)missing();
+})();
+</script>
+</body>
+</html>

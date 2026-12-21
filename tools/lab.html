@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'; form-action 'none'">
+<title>Nightjar · Edit lab</title>
+<style>
+:root{color-scheme:dark;--deep:#0c1e29;--blue:#142e3e;--soft:#1e3d4d;--ivory:#fcf3df;--gold:#ffcd87;--line:#385462;--grey:#b9cbd0;--mono:Consolas,"Courier New",monospace;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{min-height:100%}
+body{margin:0;color:var(--ivory);background:radial-gradient(ellipse 76% 700px at 12% 16%,#173449,transparent),var(--deep);font:16px/1.5 "Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,summary,input,textarea{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+input,button{min-width:0}
+button,.file{background:none;border:1px solid var(--line);padding:10px 17px;font-size:14px;border-radius:5px;font-weight:600;cursor:pointer}
+button:hover:enabled,.file:hover,summary:hover,.file:focus-within{color:var(--gold);border-color:var(--gold)}
+button:disabled{opacity:.48;cursor:default}
+.primary,button.primary:enabled:hover,button[aria-pressed="true"]{background:var(--gold);color:#1c2930;border-color:var(--gold)}
+button.primary:enabled:hover{background:#ffe2b9}
+button[aria-pressed="true"]:hover{color:#1c2930}
+:focus-visible{outline:2px solid #fbd6a3;outline-offset:4px}
+svg{display:block;fill:currentColor}
+[hidden]{display:none!important}
+#page{width:min(90%,1090px);margin:auto}
+header,.line,.clock,.flex,.brand,summary,.brief,.transport,.band,.sectionHead,.tabs,footer{display:flex;align-items:center}
+header,summary,.brief,.transport,.sectionHead,footer{justify-content:space-between;gap:12px}
+header{height:74px;border-bottom:1px solid var(--line)}
+.brand{font:700 26px/1.05 var(--serif);letter-spacing:-.045em;gap:10px}
+.brand svg{width:60px;color:var(--gold)}
+.mono,.eyebrow,time,.sectionHead span,footer,.tick{font:12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--grey)}
+.eyebrow{color:var(--gold);letter-spacing:.12em}
+.flex{gap:9px;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(34px,5vw,76px);padding:35px 0 28px;align-items:start}
+.view{position:sticky;top:20px;min-width:0}
+.screen{display:grid;place-items:center;position:relative;background:#06131b;overflow:hidden;border-radius:5px;isolation:isolate}
+#display{display:block;background:#051019;max-width:100%;width:auto;height:clamp(350px,calc(100svh - 262px),700px);aspect-ratio:9/16;object-fit:contain}
+#tag{position:absolute;top:15px;left:15px;border-radius:4px;padding:5px 9px;color:var(--ivory);background:#0a1d28dc;font-size:11px;border:1px solid #fff2}
+#surface{position:absolute;inset:0;display:grid;place-items:center;background:none;border:0;width:100%;padding:0}
+#surface:focus-visible{outline-offset:-5px}
+#surface svg{width:56px;height:56px;border-radius:50%;padding:17px 15px 17px 19px;background:var(--ivory);color:#132939;box-shadow:0 4px 20px #09161d55}
+#surface:hover svg{background:var(--gold)}
+.clock{gap:12px;margin:10px 0 6px}
+time{white-space:nowrap;letter-spacing:.02em}
+#at{color:var(--gold)}
+input[type=range]{width:100%;margin:0;accent-color:var(--gold);height:27px}
+.transport{gap:5px}
+.transport button{padding:8px 13px;flex:none;font-size:13px}
+.transport #play{min-width:84px}
+#what{margin-top:12px;font:13px/1.5 var(--mono);color:var(--grey);overflow-wrap:anywhere}
+h1,h2,p{margin:0}
+h1{font:400 clamp(42px,min(5vw,8vh),68px)/1.05 var(--serif);letter-spacing:-.055em;margin:8px 0 11px}
+h1 i{color:var(--gold)}
+.intro{font-size:16px;max-width:53ch;color:#d4dedc;line-height:1.57}
+.brief{margin:20px 0 24px;justify-content:start;flex-wrap:wrap;gap:9px}
+.tabs{gap:8px;margin:0 0 11px}
+.tabs button{flex:1;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:15px}
+.tabs span{font:12px var(--mono);opacity:.85}
+textarea{width:100%;resize:vertical;height:137px;font:14px/1.5 var(--mono);padding:13px 16px;tab-size:2;display:block;outline-offset:1px;overflow-wrap:break-word;border:1px solid var(--line);border-radius:6px;background:#071923;color:#f9edd8;cursor:text}
+textarea::placeholder{color:#8da7b1}
+textarea[aria-invalid=true]{border-color:#ff9677}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;width:100%;opacity:0}
+.smallbtns{margin-top:11px;gap:8px}
+.smallbtns button,.file{font-size:13px;padding:8px 12px}
+#status{min-height:22px;margin-top:10px;font-size:14px;line-height:1.4;color:var(--grey)}
+#status.bad{color:#ffad96}
+#status.good{color:var(--gold)}
+.rail{margin:18px 0 19px;position:relative}
+.band{gap:2px;margin-bottom:5px;min-height:30px}
+.band>span{color:var(--grey);width:19px;flex:none;font:13px var(--mono)}
+.band>i{font:12px var(--mono);color:#9eb1ba;background:repeating-linear-gradient(-54deg,transparent 0,transparent 5px,#173443 6px,#173443 8px);padding:7px 8px;flex:1}
+.band button{background:#385666;padding:5px 3px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:12px/1.5 var(--mono);border:0;border-radius:2px;height:30px}
+.band button:nth-child(odd){background:#284758}
+.band button[aria-current=true]{background:#ad452b}
+#hair{position:absolute;pointer-events:none;inset:-4px 0 -4px 21px}
+#hair:before{content:"";position:absolute;top:0;bottom:0;width:2px;left:var(--here,0%);background:var(--gold)}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{list-style:none;font-weight:600;font-size:15px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";line-height:1;font-size:22px;font-weight:400}
+details[open] summary:after{content:"−"}
+details p{font-size:14px;color:var(--grey);margin:10px 0}
+details .flex{margin-top:15px}
+details .flex button{padding:7px 11px;font-size:13px}
+pre{color:var(--grey);background:#061720;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto;font:13px/1.48 var(--mono);border-radius:5px}
+.library{border-top:1px solid var(--line);padding:24px 0 34px}
+h2{font:400 31px/1.1 var(--serif);letter-spacing:-.04em}
+.library p{font-size:14px;color:var(--grey);margin:9px 0 20px}
+.sources{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.sources button{min-width:0;overflow:hidden;text-align:left;display:block;padding:0;background:var(--blue)}
+.sources canvas{width:100%;height:auto;display:block;aspect-ratio:9/13;object-fit:cover;object-position:50% 44%}
+.sources b{font-size:13px;font-weight:600;padding:8px 8px 1px;display:block}
+.sources time{font-size:11px;display:block;padding:0 8px 8px;text-transform:lowercase}
+.sounds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.sounds button{font:13px var(--mono);text-align:left;padding:10px}
+.sounds button:before{content:"▶ ";color:var(--gold)}
+.sounds button[aria-pressed=true]:before{content:"■ ";color:var(--deep)}
+#listen{margin:0;font-size:13px;min-height:21px;color:var(--gold)}
+footer{border-top:1px solid var(--line);padding:17px 0;flex-wrap:wrap;letter-spacing:.04em;font-size:11px}
+footer details{border:0;padding:0;max-width:100%}
+footer summary{font:inherit}
+footer pre{white-space:pre-wrap;text-transform:none}
+@media(max-width:920px){
+.sources{grid-template-columns:repeat(4,1fr)}.sounds{grid-template-columns:repeat(4,1fr)}
+.transport button{padding:8px 10px}.transport #play{min-width:65px}
+}
+@media(max-width:760px){
+#page{width:min(92%,540px)}
+main{display:flex;flex-direction:column;gap:20px;padding:16px 0 6px}
+.view{width:100%;position:relative;top:0}
+.panel{width:100%}
+header{height:55px}
+.brand{font-size:22px}.brand svg{width:44px}
+header .mono{font-size:10px;letter-spacing:.02em}
+#display{height:clamp(198px,42svh,460px)}
+#what{font-size:12px;margin-top:7px}
+h1{font-size:clamp(34px,9.5vw,48px);margin-top:7px}
+.intro{font-size:15px}.brief{margin:13px 0 18px}
+.brief button{font-size:13px;padding:9px 11px}
+#surface svg{width:45px;height:45px;padding:13px 12px 13px 16px}
+.eyebrow,.sectionHead span{font-size:11px}
+#tag{font-size:10px;left:10px;top:10px}
+.tabs button{font-size:14px;padding:9px 10px}
+.smallbtns button,.file{font-size:13px;padding:8px 10px}
+.sources,.sounds{gap:6px}
+.sounds{grid-template-columns:repeat(3,1fr)}
+.sounds button{font-size:12px;padding:9px 5px}
+.sources b{font-size:12px;padding:6px 4px 2px}.sources time{padding:0 4px 7px}
+.transport{gap:4px}.transport button{padding:8px 10px}
+h2{font-size:27px}
+}
+@media(max-width:372px){.transport button{padding:7px;font-size:12px}.brand svg{display:none}.sources{grid-template-columns:repeat(3,1fr)}.tabs span{font-size:10px}.sectionHead span{display:none}}
+</style>
+</head><body>
+<div id="page">
+<header>
+<span class="brand"><svg viewBox="-100 -40 200 70" aria-hidden="true"><path d="M-98-21-24-19 0 2 24-19 98-21 74-7 33-7 0 26-33-7-74-7ZM37-1H68L53 8H27ZM-37-1H-68L-53 8H-27ZM0-38 5-24 19-20 5-16 0-2-5-16-19-20-5-24Z"/></svg>Nightjar</span>
+<span class="mono">Edit lab &nbsp; / &nbsp; 12 s · 25 fps</span>
+</header>
+<main>
+<section class="view" id="view" aria-label="Local preview">
+<div class="screen"><canvas id="display" width="270" height="480" aria-label="Portrait preview of the current edit"></canvas>
+<span id="tag" class="mono">Source</span>
+<button id="surface" aria-label="Play preview"><svg viewBox="0 0 24 24"><path d="M3 1 22 12 3 23Z"/></svg></button></div>
+<div class="clock"><time id="at">00:00</time><input id="position" type="range" value="0" min="0" max="299" aria-label="Preview frame"><time id="total">12:00</time></div>
+<div class="transport">
+<button id="play" class="primary">Play</button>
+<button id="back" aria-label="One frame back" title="One frame back">−1</button>
+<button id="forward" aria-label="One frame forward" title="One frame forward">+1</button>
+<button id="again">Replay</button><button id="mute">Mute</button>
+</div>
+<p id="what" aria-live="off">Preparing the viewing copy…</p>
+</section>
+<div class="panel">
+<div class="eyebrow">Commercial Studio &nbsp; / &nbsp; 04</div>
+<h1>Who cut it <i>better?</i></h1>
+<p class="intro">Give two editors the same 12-second assignment. Paste each cut list below, then switch between A and B while the film plays.</p>
+<div class="brief">
+<button class="primary" id="copy">Copy assignment</button>
+<button id="sheet">Save frame sheet</button>
+</div>
+<div class="tabs" role="group" aria-label="Edit slots">
+<button data-slot="A" aria-pressed="true">Cut A <span>Empty</span></button>
+<button data-slot="B" aria-pressed="false">Cut B <span>Empty</span></button>
+</div>
+<label for="plan" id="inputLabel" hidden>JSON cut list</label>
+<textarea id="plan" aria-labelledby="inputLabel" spellcheck="false" dir="ltr" placeholder="Paste the editor’s JSON for cut A here."></textarea>
+<div class="flex smallbtns">
+<button id="apply" class="primary">Load cut</button>
+<label class="file">Open JSON<input id="open" type="file" accept=".json,application/json" aria-label="Open JSON in the current slot"></label>
+<button id="save" disabled>Save JSON</button>
+</div>
+<div id="status" role="status">Play a source or try the example below. Nothing leaves this page.</div>
+<div class="rail"><div class="band" id="bandA"></div><div class="band" id="bandB"></div><div id="hair" hidden></div></div>
+<details id="help"><summary>Try an example or read the assignment</summary>
+<p>The example is a complete third cut. It opens above the forest and waits to bring in the music. Use it to test playback before asking a model. Keep it out of the prompt for a blind comparison.</p>
+<div class="flex"><button id="sample">Load example in this slot</button><button id="select">Select assignment</button></div>
+<pre id="brief"></pre>
+</details>
+<details><summary>Compare the decisions</summary>
+<p>Watch each cut through once before switching. Ask what you expected, which moment changed that expectation and what you remember afterward. Mute both and ask which still tells a story. Listen for a sound that changes the meaning of a shot. Try reversing the order of the screenings.</p>
+<p>Use 1 and 2 to switch loaded cuts. The readout is seconds and frames. Use ← and → to step. Each colored strip represents a shot. Select one to stop on its first frame. A preview uses 270 × 480 frames, stereo sound and a protective compressor. A busy browser may skip frames. For a full-quality practice MP4 use your JSON with rehearse.py in Nightjar-Rushes.</p>
+<p>Editing happens in this tab. Save any cut lists you want to keep before closing or reloading it. A cut list contains filenames and decisions only.</p>
+</details>
+</div>
+</main>
+<section class="library">
+<div class="sectionHead"><h2>Inside the rushes</h2><span>8 shots &nbsp; / &nbsp; 12 sounds</span></div>
+<p>Choose a picture to play the entire shot, or a sound to hear it in isolation. The numbers under each clip are its full length in frames.</p>
+<div id="pictures" class="sources"></div>
+<div id="sounds" class="sounds"></div>
+<p id="listen" role="status"></p>
+</section>
+<footer><span>Commercial Studio · Original material · MrsHorrid</span><details><summary>MIT license</summary><pre>LICENSE_TEXT</pre></details></footer>
+</div>
+<script id="bank" type="application/json">NIGHTJAR_DATA</script>
+<script>
+(()=>{
+"use strict";
+const $=k=>document.getElementById(k), fps=25;
+let bank;
+try{bank=JSON.parse($("bank").textContent)}catch(e){
+  $("status").textContent="This is a source template. Open Nightjar-Lab.html from the release for the embedded footage.";
+  document.querySelectorAll("input,textarea,button").forEach(b=>b.disabled=true);
+  return;
+}
+$("bank").remove();
+const visible=$("display").getContext("2d",{alpha:false});
+const slots={A:{text:"",cut:null},B:{text:"",cut:null}};
+const pictureNotes={
+ "alarm.mp4":[38,"Arrival board. Previous digits at first. Multiple flaps turn from frame 15. Read 06:55 by 27."],
+ "approach.mp4":[31,"Start very close to a white headlight. Circular at 10, red cab appears, platform wide around 31, windows sweep by after 47."],
+ "berth.mp4":[28,"Lamp and pillow. Camera eases back as city lights pass. Lamp goes dark at 62. Curtains narrow to a slit by 99."],
+ "clock.mp4":[37,"Close on the numbers, departure clock changes from 22:09 to 22:10. The full board is readable after 24."],
+ "morning.mp4":[50,"Same bed at dawn. Curtains open from a slit near 10. Peaks visible around 27. Camera approaches the window."],
+ "night.mp4":[25,"Overhead, a headlamp moves from lower left through snow. Train turns toward the top, becomes a line of windows."],
+ "summit.mp4":[50,"A foreground tree clears a viaduct by about 12. Red sleeper crosses below the rising sun, high peaks behind it."],
+ "ticket.mp4":[24,"Nightjar ticket on a desk. City to Alps, 22:10 to 06:55. Punch lands at 34, leaving a bright round hole which enlarges."]
+};
+const soundNotes={
+ "air.wav":"Open air with bird calls.",
+ "chatter.wav":"Cluster of board flaps with a main clack near 10.",
+ "door.wav":"Short solid stop near 8, then softer fabric.",
+ "flip.wav":"Two hard flap sounds near 13 and 18.",
+ "platform.wav":"Rolling approach and train horn.",
+ "pulse.wav":"Music with a regular two-second pulse. Broad final phrase from about 350.",
+ "rest.wav":"Related music. Rhythm drops around 175, followed by a more spacious phrase and the full ending.",
+ "rings.wav":"Light, repeated noises of the curtain sliding.",
+ "room.wav":"Low, muffled rail sound.",
+ "stamp.wav":"Paper movement and metal punch with its main hit at 34.",
+ "switch.wav":"Click at 10 then cloth sliding.",
+ "wheels.wav":"Passing rail sound fading away."
+};
+const sample={"fps":25,"video":[["night.mp4",0,32],["ticket.mp4",17,46],["clock.mp4",7,36],["berth.mp4",37,100],["morning.mp4",8,70],["summit.mp4",21,106]],"audio":[["wheels.wav",1,41,0,-2],["stamp.wav",9,48,24,0],["flip.wav",0,41,58,-1],["room.wav",0,38,84,-2],["switch.wav",0,47,105,1],["rings.wav",0,41,152,1],["air.wav",0,98,159,0],["rest.wav",302,450,152,0]]};
+const brief=[
+ "Make an original 12-second vertical rough cut for Nightjar, a fictional overnight sleeper train between the city and the Alps. The viewer has been postponing a break. By the last frame they should feel they could leave tonight and understand what is offered. Use only the supplied sources. No added titles, voice, effects, spending or external uploads. You can omit any material. Each editor chooses the order, trims, sound and silences.",
+ "Return only a valid JSON object. No Markdown or commentary. Use exactly these keys. The field fps is 25. The field video is an array of [filename, sourceIn, sourceOut] rows which play in order. The field audio is an array of [filename, sourceIn, sourceOut, outputStart, gainDB] rows that can overlap. All file names are quoted, with extension. All times are whole frames starting from 0. The out frame is excluded. Durations are out minus in. Sum the video durations and verify they total exactly 300. For every sound, outputStart plus duration must be at most 300. Keep gain between -96 and 12 dB. At most 60 picture rows and 64 sound rows.",
+ "Picture index. The first number is the exact length, in frames. Each source is silent. The action notes are supplied observations. Use any attached frame sheet to inspect composition.",
+ ...Object.keys(pictureNotes).map(k=>k+"  "+bank[k].length+" frames. "+pictureNotes[k][1]),
+ "Stereo sound index. Full lengths are in frames at 25 fps. The notes describe the available excerpt.",
+ ...Object.keys(soundNotes).map(k=>k+"  "+bank[k].length+" frames. "+soundNotes[k])
+].join("\n\n");
+$("brief").textContent=brief;
+const two=x=>String(x).padStart(2,"0"),clock=n=>two(Math.floor(n/fps))+":"+two(n%fps);
+const title=k=>k.split(".")[0];
+const onSmallScreen=()=>matchMedia("(max-width:760px)").matches;
+function status(text,tone=""){$("status").textContent=text;$("status").className=tone}
+function need(ok,why){if(!ok)throw Error(why)}
+function validFrame(n){return Number.isInteger(n)&&n>=0}
+function inspect(s){
+ need(s.trim(),"Paste a JSON cut list or load the example first.");
+ need(s.length<=60000,"This cut list is unusually long. Paste only the JSON.");
+ let data;
+ try{data=JSON.parse(s.trim().replace(/^\uFEFF/,"").replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""))}
+ catch(e){throw Error("Could not read JSON. Check quotation marks, brackets and commas.")}
+ need(data&&data.fps===25&&Object.keys(data).every(k=>["fps","video","audio"].includes(k)),"Use fps, video and optional audio. This set uses 25 fps.");
+ need(Array.isArray(data.video)&&data.video.length&&data.video.length<=60,"Expected 1–60 video rows.");
+ if(!Object.hasOwn(data,"audio"))data.audio=[];
+ need(Array.isArray(data.audio)&&data.audio.length<=64,"Use an audio list with up to 64 rows.");
+ const frames=[],starts=[];
+ for(const key of ["video","audio"]){
+  const sound=key==="audio";
+  data[key].forEach((row,i)=>{
+   const line=key+" row "+(i+1);
+   need(Array.isArray(row)&&row.length===(sound?5:3),line+" needs "+(sound?5:3)+" values.");
+   const [file,a,b,at,gain]=row;
+   need(typeof file==="string"&&Object.hasOwn(sound?soundNotes:pictureNotes,file),line+" needs an exact filename from the source list.");
+   need(validFrame(a)&&validFrame(b)&&a<b&&b<=bank[file].length,line+" needs an in and out within 0–"+bank[file].length+" for "+file+".");
+   if(sound){
+    need(validFrame(at)&&at+b-a<=300,line+" runs outside the 300-frame edit.");
+    need(Number.isFinite(gain)&&gain>=-96&&gain<=12,line+" needs a numeric gain between −96 and +12 dB.");
+   }else{
+    starts.push(frames.length);
+    for(let j=a;j<b;j++)frames.push({file,frame:j,shot:i});
+   }
+  });
+ }
+ const n=frames.length;
+ need(n===300,"Video totals "+n+" frames. "+(n>300?"Remove ":"Add ")+Math.abs(n-300)+" to reach 300.");
+ return {data,frames,starts};
+}
+const images=new Map(),soundCache=new Map();
+let current=null,which="A",position=0,running=false,busy=false,ended=false;
+let virgin=true,muted=false,context=null,master=null,preview=null,scheduled=[];
+let origin=0,serial=0,raf=0,wasPlaying=false,tray=null;
+const imageKey=(file,n)=>file+"@"+Math.floor(n/16);
+async function tile(file,n){
+ const key=imageKey(file,n);
+ if(!images.has(key)){
+  const img=new Image();img.src="data:image/webp;base64,"+bank[file].sheets[Math.floor(n/16)];
+  const entry={img,ready:img.decode()};
+  images.set(key,entry);
+ }
+ const value=images.get(key);
+ await value.ready;
+ return value.img;
+}
+function paint(g,img,f,w,h){
+ const i=f%16;
+ g.drawImage(img,(i%4)*270,Math.floor(i/4)*480,270,480,0,0,w,h);
+}
+function ensureSound(){
+ if(!context){
+  const WebAudio=window.AudioContext||window.webkitAudioContext;
+  need(WebAudio,"Audio is unavailable. Mute to watch the picture.");
+  context=new WebAudio();
+  const safety=context.createDynamicsCompressor();
+  safety.threshold.value=-6;safety.knee.value=5;safety.ratio.value=10;safety.attack.value=.003;safety.release.value=.15;
+  master=context.createGain();master.gain.value=muted?0:.77;
+  master.connect(safety).connect(context.destination);
+ }
+ return context.resume();
+}
+async function wave(file){
+ if(!soundCache.has(file)){
+  const words=atob(bank[file].wav),bytes=new Uint8Array(words.length);
+  for(let i=0;i<words.length;i++)bytes[i]=words.charCodeAt(i);
+  soundCache.set(file,context.decodeAudioData(bytes.buffer));
+ }
+ return soundCache.get(file);
+}
+function stopSound(){
+ for(const voice of scheduled){try{voice.stop()}catch(e){}voice.disconnect()}
+ scheduled=[];
+ if(preview){try{preview.stop()}catch(e){}preview.disconnect();preview=null}
+ for(const b of $("sounds").children)b.setAttribute("aria-pressed","false");
+ $("listen").textContent="";
+}
+function paintFrame(n){
+ if(!current||busy)return;
+ position=Math.max(0,Math.min(n,current.frames.length-1));
+ const {file,frame,shot}=current.frames[position],slot=current.slot;
+ const img=images.get(imageKey(file,frame));
+ if(!img||!img.img.naturalWidth)return;
+ paint(visible,img.img,frame,270,480);
+ $("position").value=position;
+ $("at").textContent=clock(ended?current.frames.length:position);
+ $("total").textContent=clock(current.frames.length);
+ $("what").textContent=slot?file+"  ·  source "+frame+"  /  edit "+position:file+"  ·  frame "+frame+"  /  "+bank[file].length+" total";
+ $("hair").hidden=!slot;
+ if(slot)$("hair").style.setProperty("--here",(100*position/299)+"%");
+ for(const el of document.querySelectorAll(".band button")){
+  const on=el.dataset.w===slot&&Number(el.dataset.i)===shot;
+  if(el.getAttribute("aria-current")!==String(on))el.setAttribute("aria-current",String(on));
+ }
+}
+function buttons(){
+ const txt=busy?"Loading":running?"Pause":ended?"Replay":"Play";
+ $("surface").setAttribute("aria-label",txt+" preview");
+ $("surface").querySelector("svg").style.opacity=!running&&!busy&&(virgin||ended||!position&&!current?.slot)?"1":"0";
+ $("play").textContent=txt;
+ for(const id of ["again","position","back","forward","play","surface"])$(id).disabled=busy||!current;
+ $("mute").textContent=muted?"Unmute":"Mute";
+ $("save").disabled=!slots[which].cut||slots[which].saved!==$("plan").value;
+ for(const el of document.querySelectorAll("[data-slot]")){
+  const tag=el.dataset.slot,record=slots[tag];
+  el.setAttribute("aria-pressed",String(tag===which));
+  el.querySelector("span").textContent=record.cut?(record.text===record.saved?"12 s":"Edited"):(record.text?"Draft":"Empty");
+ }
+}
+function pause(){
+ serial++;
+ cancelAnimationFrame(raf);
+ running=false;busy=false;stopSound();buttons();
+}
+function step(n){virgin=false;pause();ended=false;paintFrame(n);buttons()}
+function tick(){
+ if(!running)return;
+ const elapsed=(context&&context.state==="running"?context.currentTime:performance.now()/1000)-origin;
+ const f=Math.max(0,Math.floor(elapsed*fps+.00002));
+ if(f>=current.frames.length){
+  pause();ended=true;paintFrame(current.frames.length-1);buttons();return;
+ }
+ if(f!==position)paintFrame(f);
+ raf=requestAnimationFrame(tick);
+}
+async function display(cut,frame=0,play=false){
+ if(!cut)return;
+ if(play||cut.slot)virgin=false;
+ pause();const id=serial;
+ busy=true;buttons();
+ try{
+  const ctx=play&&(!muted||context)?ensureSound():Promise.resolve();
+  const wanted=new Map();
+  for(const f of cut.frames)wanted.set(imageKey(f.file,f.frame),f);
+  const pictures=[...wanted.values()].map(f=>tile(f.file,f.frame));
+  const sounds=play&&context?cut.data.audio.map(cue=>wave(cue[0])):[];
+  await Promise.all([ctx,...pictures,...sounds]);
+  if(serial!==id)return;
+  const audio=await Promise.all(sounds);
+  if(serial!==id)return;
+  current=cut;ended=false;busy=false;
+  const count=cut.frames.length;
+  $("position").max=count-1;
+  $("tag").textContent=cut.slot?"Cut "+cut.slot:"Source";
+  paintFrame(Math.min(frame,count-1));
+  if(play){
+   const now=context&&context.state==="running"?context.currentTime:performance.now()/1000;
+   const start=now+.046;
+   origin=start-position/fps;
+   for(let i=0;i<audio.length;i++){
+    const [,inF,outF,at,db]=cut.data.audio[i],skip=Math.max(0,position-at);
+    if(skip>=outF-inF)continue;
+    const offset=(inF+skip)/fps,dur=(outF-inF-skip)/fps;
+    const when=start+Math.max(0,at-position)/fps;
+    const gain=context.createGain(),v=10**(db/20);
+    gain.gain.setValueAtTime(0,when);
+    gain.gain.linearRampToValueAtTime(v,when+.005);
+    gain.gain.setValueAtTime(v,when+dur-.005);
+    gain.gain.linearRampToValueAtTime(0,when+dur);
+    const voice=context.createBufferSource();
+    voice.buffer=audio[i];voice.connect(gain).connect(master);voice.start(when,offset,dur);scheduled.push(voice);
+   }
+   running=true;raf=requestAnimationFrame(tick);
+  }
+  buttons();
+ }catch(e){
+  if(serial===id){pause();status("Preview unavailable. "+e.message,"bad")}
+ }
+}
+function toggle(){if(running||busy)pause();else display(current,virgin||ended?0:position,true)}
+function reveal(){if(onSmallScreen())$("view").scrollIntoView({block:"start"})}
+function drawRail(tag){
+ const rail=$("band"+tag),cut=slots[tag].cut;
+ rail.replaceChildren();
+ const key=document.createElement("span");key.textContent=tag;rail.append(key);
+ if(!cut){
+  const s=document.createElement("i");s.textContent="No cut loaded";rail.append(s);return;
+ }
+ cut.data.video.forEach(([file,a,b],i)=>{
+  const el=document.createElement("button");
+  el.dataset.w=tag;el.dataset.i=String(i);
+  el.style.flex=(b-a)+" 1 0";el.style.paddingInline="0";
+  el.textContent=title(file);
+  el.title=tag+" · "+clock(cut.starts[i])+" · "+file+" ["+a+", "+b+")";
+  el.setAttribute("aria-label",el.title);
+  el.onclick=()=>{switchSlot(tag,cut.starts[i],false);reveal()};
+  rail.append(el);
+ });
+}
+function switchSlot(tag,frame,go){
+ slots[which].text=$("plan").value;which=tag;
+ const rec=slots[tag];
+ $("plan").value=rec.text;
+ $("plan").placeholder="Paste the editor’s JSON for cut "+tag+" here.";
+ $("plan").setAttribute("aria-invalid","false");buttons();
+ if(rec.cut){
+  status(rec.saved===rec.text?"Cut "+tag+" is ready. 300 frames.":"Playing the loaded cut. Load your edited text to replace it.","good");
+  display(rec.cut,frame??(current?.slot&&!ended?position:0),go??running);
+ }else{
+  pause();status("Slot "+tag+" is ready for a new list. The viewer keeps the last picture.");
+ }
+}
+function load(){
+ try{
+  const raw=$("plan").value,cut=inspect(raw);
+  cut.slot=which;slots[which]={cut,text:raw,saved:raw};drawRail(which);
+  $("plan").setAttribute("aria-invalid","false");
+  const count=cut.data.audio.length;
+  status("Cut "+which+" loaded. 300 frames · "+cut.starts.length+" shots · "+(count?count+" audio cues.":"silent."),"good");
+  display(cut,0,false);reveal();
+ }catch(e){
+  $("plan").setAttribute("aria-invalid","true");
+  status(e.message+(slots[which].cut?" Previous cut retained.":""),"bad");
+ }
+}
+function download(blob,name){
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4500);
+}
+async function contact(){
+ $("sheet").disabled=true;status("Preparing the source images…");
+ try{
+  const page=document.createElement("canvas"),g=page.getContext("2d");
+  page.width=1494;page.height=8*380+86;
+  g.fillStyle="#102635";g.fillRect(0,0,page.width,page.height);
+  g.fillStyle="#ffe6bd";g.font="bold 34px Georgia";
+  g.fillText("Nightjar    /    25 fps     ·     Source frames from zero",28,54);
+  for(const [i,file] of Object.keys(pictureNotes).entries()){
+   const y=86+i*380,n=bank[file].length;
+   g.fillStyle="#fcf3df";g.font="bold 22px monospace";g.fillText(file+"   "+n+"f",29,y+22);
+   for(let j=0;j<8;j++){
+    const frame=Math.round((n-1)*j/7),img=await tile(file,frame);
+    const x=27+j*181;
+    g.save();g.translate(x,y+34);paint(g,img,frame,171,304);g.restore();
+    g.fillStyle="#ffcd87";g.font="18px monospace";g.fillText(String(frame),x,y+360);
+   }
+  }
+  const b=await new Promise(resolve=>page.toBlob(resolve,"image/jpeg",.9));
+  need(b,"Could not prepare the frame sheet.");download(b,"Nightjar-Frames.jpg");
+  status("Frame sheet prepared. Attach it with the assignment for visual context.","good");
+ }catch(e){status(e.message,"bad")}
+ finally{$("sheet").disabled=false}
+}
+function selectBrief(){
+ $("help").open=true;const sel=getSelection(),r=document.createRange();
+ r.selectNodeContents($("brief"));sel.removeAllRanges();sel.addRange(r);$("brief").scrollIntoView({block:"center"});
+}
+async function copy(){
+ try{
+  await navigator.clipboard.writeText(brief);
+  status("Assignment copied. Paste it into a fresh chat for each editor.","good");
+  $("copy").textContent="Copied";
+  setTimeout(()=>$("copy").textContent="Copy assignment",2000);
+ }catch(e){selectBrief();status("Assignment selected. Use your device’s copy command.");}
+}
+function fromFile(file){
+ return {slot:null,data:{audio:[]},frames:Array.from({length:bank[file].length},(_,frame)=>({file,frame,shot:0}))};
+}
+for(const [file,[n,desc]] of Object.entries(pictureNotes)){
+ const b=document.createElement("button"),c=document.createElement("canvas");
+ c.width=180;c.height=320;b.append(c);
+ tile(file,n).then(img=>paint(c.getContext("2d"),img,n,180,320)).catch(()=>status("Check the local preview file.","bad"));
+ const name=document.createElement("b"),time=document.createElement("time");
+ name.textContent=title(file);time.textContent=bank[file].length+" frames";
+ b.append(name,time);b.title=desc;
+ b.onclick=()=>{display(fromFile(file),0,true);reveal()};
+ $("pictures").append(b);
+}
+for(const [file,desc] of Object.entries(soundNotes)){
+ const b=document.createElement("button");
+ b.title=file+" · "+bank[file].length+"f · "+desc;
+ b.textContent=title(file);
+ b.setAttribute("aria-pressed","false");
+ b.onclick=async()=>{
+  const active=b.getAttribute("aria-pressed")==="true";
+  pause();if(active)return;
+  if(muted){$("listen").textContent="Unmute the preview to audition sounds.";return}
+  const id=serial;
+  try{
+   await ensureSound();const buf=await wave(file);
+   if(id!==serial)return;
+   const src=context.createBufferSource();src.buffer=buf;src.connect(master);
+   preview=src;
+   b.setAttribute("aria-pressed","true");$("listen").textContent=b.title;
+   src.onended=()=>{if(preview===src){b.setAttribute("aria-pressed","false");preview=null}};
+   src.start();
+  }catch(e){$("listen").textContent=e.message}
+ };
+ $("sounds").append(b);
+}
+$("apply").onclick=load;$("copy").onclick=copy;$("sheet").onclick=contact;$("select").onclick=selectBrief;
+$("plan").oninput=()=>{
+ slots[which].text=$("plan").value;buttons();$("plan").setAttribute("aria-invalid","false");
+ status("Choose Load cut to preview this list.");
+};
+$("open").onchange=async e=>{
+ const f=e.target.files[0];e.target.value="";
+ if(!f)return;
+ try{
+  need(f.size<=60000,"Select a small JSON cut list.");
+  const tag=which,raw=await f.text();
+  if(tag!==which)return;
+  $("plan").value=raw;$("plan").oninput();load();
+ }catch(err){status(err.message,"bad")}
+};
+$("save").onclick=()=>{
+ const data=JSON.stringify(slots[which].cut.data,null,2)+"\n";
+ download(new Blob([data],{type:"application/json"}),"Nightjar-"+which+".json");
+};
+$("sample").onclick=()=>{
+ if($("plan").value.trim()&&!confirm("Replace this slot’s text with the example? Save your JSON first if you want to keep it."))return;
+ $("plan").value=JSON.stringify(sample,null,2);load();
+};
+$("surface").onclick=$("play").onclick=toggle;
+$("again").onclick=()=>display(current,0,true);
+$("back").onclick=()=>step(position-1);$("forward").onclick=()=>step(position+1);
+$("mute").onclick=()=>{
+ muted=!muted;
+ if(master)master.gain.setTargetAtTime(muted?0:.77,context.currentTime,.006);
+ if(running&&!context&&!muted)display(current,position,true);
+ buttons();
+};
+const range=$("position");
+range.onpointerdown=()=>{wasPlaying=running;pause()};
+range.oninput=()=>step(+range.value);
+function resume(){if(wasPlaying){wasPlaying=false;display(current,position,true)}}
+window.addEventListener("pointerup",resume);window.addEventListener("pointercancel",resume);
+for(const b of document.querySelectorAll("[data-slot]"))b.onclick=()=>switchSlot(b.dataset.slot);
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target===range||e.target===$("plan")||e.target===$("open"))return;
+ if(e.key===" "&&e.target instanceof Element&&e.target.matches("button,summary"))return;
+ const cmd={"1":()=>switchSlot("A"),"2":()=>switchSlot("B")," ":toggle,ArrowLeft:()=>step(position-1),ArrowRight:()=>step(position+1)}[e.key];
+ if(cmd){e.preventDefault();cmd()}
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)pause()});
+drawRail("A");drawRail("B");
+display(fromFile("approach.mp4"),31,false);
+})();
+</script>
+</body>
+</html>

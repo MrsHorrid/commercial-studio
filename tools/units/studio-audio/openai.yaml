@@ -1,0 +1,4 @@
+interface:
+  display_name: "Dialogue and Sound"
+  short_description: "Choose clean takes and build a timed soundtrack"
+  default_prompt: "Use $studio-audio to choose takes, place sound against the action and check the actual mixed file."

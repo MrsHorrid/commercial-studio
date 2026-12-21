@@ -12,6 +12,7 @@ from urllib.parse import quote
 import numpy as np
 
 from paper import captions
+from timecheck import check_clock
 from study import get, command
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "player.html"
@@ -87,6 +88,7 @@ def audio(movie, a, rate, duration, allow_silent):
         if not allow_silent:
             raise ValueError("Missing audio. Use --allow-silent for an intentionally silent film.")
         return None
+    clock_error = check_clock(movie)
     begin = float(a.get("start_time", 0))
     wav = get(command(movie) + ["-map", f"0:{a['index']}", "-vn", "-t", "301",
                                 "-ar", "16000", "-ac", "2", "-f", "f32le", "pipe:1"])
@@ -102,7 +104,8 @@ def audio(movie, a, rate, duration, allow_silent):
     if any(abs(t) > tolerance for t in (begin, begin+whole-duration, begin+decoded-duration)):
         raise ValueError(f"Picture and sound lengths disagree. Audio starts at {begin:g}s and decodes to {decoded:g}s.")
     return dict(codec=a["codec_name"], channels=a["channels"], sample_rate=int(a["sample_rate"]),
-                start=begin, seconds=whole, decoded_seconds=decoded, signal_detected=peak >= .0001)
+                start=begin, seconds=whole, decoded_seconds=decoded, max_clock_error_ms=clock_error,
+                signal_detected=peak >= .0001)
 
 
 def read_cues(srt, duration):

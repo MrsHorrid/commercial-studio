@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cut Review and Delivery"
+  short_description: "Review film decisions and verify exported playback"
+  default_prompt: "Use $studio-review to check this cut, show the most important failure and verify playback where possible."

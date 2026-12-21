@@ -1,0 +1,171 @@
+// The generated script runs only in a blank project. All timings below are relative to a shot.
+var job=File($.fileName).parent, dst=new File(job.fsName+"/"+plan.name+".aep");
+var logFile=new File(job.fsName+"/"+plan.name+".log");
+var p=app.project, fps=plan.fps, W=plan.width, H=plan.height, n=plan.frames;
+if (dst.exists || logFile.exists || (p && (p.file||p.numItems||p.dirty))) {
+    if(!plan.headless)alert("Use a fresh version name in an empty project. Existing work was preserved.");
+    return;
+}
+logFile.encoding="UTF-8";
+if(!logFile.open("w"))return;
+function log(s){logFile.writeln(s)}
+function check(ok,s){if(!ok)throw Error(s)}
+function rgb(s){return [parseInt(s.substr(0,2),16)/255,parseInt(s.substr(2,2),16)/255,parseInt(s.substr(4,2),16)/255]}
+function trim(l,a,b){l.inPoint=a/fps;l.outPoint=b/fps;return l}
+function place(l,x,y){l.transform.position.setValue([x,y])}
+function scale(l,k){l.transform.scale.setValue([k,k])}
+function anchored(l,x,y){l.transform.anchorPoint.setValue([x,y])}
+// Some AE installations report a 3D property on a flat layer. Match the actual vector width.
+function easePair(prop,a,b,from,to,outgoing,incoming){
+    if(prop.isSeparationLeader&&prop.dimensionsSeparated)prop.dimensionsSeparated=false;
+    var kind=prop.propertyValueType;
+    if(kind===PropertyValueType.ThreeD||kind===PropertyValueType.ThreeD_SPATIAL){
+        var z=prop.matchName==="ADBE Scale"?100:0;
+        from=[from[0],from[1],z];to=[to[0],to[1],z];
+    }
+    Studio.tween(prop,a,b,from,to,outgoing,incoming);
+}
+function group(l){
+    return l.property("ADBE Root Vectors Group").addProperty("ADBE Vector Group").property("ADBE Vectors Group");
+}
+function shape(c,name,a,b){
+    var l=trim(c.layers.addShape(),a,b);
+    l.name=name;anchored(l,0,0);place(l,0,0);l.motionBlur=true;return l;
+}
+function fill(g,col){
+    g.addProperty("ADBE Vector Graphic - Fill").property("ADBE Vector Fill Color").setValue(rgb(col));
+}
+function path(g,v,i,o,closed) {
+    var q=new Shape();q.vertices=v;q.closed=closed;
+    if(i){q.inTangents=i;q.outTangents=o}
+    g.addProperty("ADBE Vector Shape - Group").property("ADBE Vector Shape").setValue(q);
+}
+function rectangle(c,name,a,b,xy,size,col){
+    var l=shape(c,name,a,b),g=group(l);
+    g.addProperty("ADBE Vector Shape - Rect").property("ADBE Vector Rect Size").setValue(size);
+    fill(g,col);place(l,xy[0],xy[1]);return l;
+}
+function comp(name,dir,frames) {
+    var c=p.items.addComp(name,W,H,1,frames/fps,fps);
+    c.parentFolder=dir;c.motionBlur=true;c.shutterAngle=150;c.shutterPhase=-75;c.motionBlurSamplesPerFrame=12;
+    return c;
+}
+var media={},links=0;
+function asset(name,dir) {
+    if(media["$"+name])return media["$"+name];
+    var file=new File(job.fsName+"/"+name);
+    check(file.exists,"Missing "+name);
+    var io=new ImportOptions(file);io.sequence=false;
+    if(io.canImportAs(ImportAsType.FOOTAGE))io.importAs=ImportAsType.FOOTAGE;
+    var a=p.importFile(io);a.parentFolder=dir;
+    log("Linked "+name+"  "+a.width+" x "+a.height+"  "+a.duration+" s");
+    media["$"+name]=a;links++;return a;
+}
+function setType(c,t){
+    var l,g,d,prop,u,rect,k,i,m;
+    if(t.paths){
+        l=shape(c,t.text,t["in"],t.out);g=group(l);d=t.paths;
+        for(i=0;i<d[5].length;i++){var contour=d[5][i];path(g,contour[0],contour[1],contour[2],true)}
+        fill(g,t.color);anchored(l,(d[0]+d[2])/2,(d[1]+d[3])/2);
+        k=Math.min(t.size/d[4],t.max/(d[2]-d[0]));scale(l,100*k);
+        rect={width:(d[2]-d[0])*k,height:(d[3]-d[1])*k};
+    }else{
+        l=trim(c.layers.addText(t.text),t["in"],t.out);
+        prop=l.property("ADBE Text Properties").property("ADBE Text Document");d=prop.value;
+        d.resetCharStyle();d.resetParagraphStyle();d.text=String(t.text);d.tracking=0;d.fauxBold=false;d.fauxItalic=false;d.font=t.font||"Arial-BoldMT";d.fontSize=t.size;d.applyFill=true;d.applyStroke=false;
+        d.fillColor=rgb(t.color);d.justification=ParagraphJustification.LEFT_JUSTIFY;prop.setValue(d);
+        u=prop.value;
+        check(u.font===(t.font||"Arial-BoldMT")&&!(u.fontObject&&u.fontObject.isSubstitute),"Missing font "+d.font+" for "+t.text);
+        rect=l.sourceRectAtTime(0,false);
+        if(rect.width<=0||rect.height<=0){prop.setValue(d);rect=l.sourceRectAtTime((t["in"]+.5)/fps,false);}
+        check(rect.width>0,"No glyphs "+t.text);
+        anchored(l,rect.left+rect.width/2,rect.top+rect.height/2);
+        k=Math.min(1,t.max/rect.width);scale(l,100*k);
+        rect={width:rect.width*k,height:rect.height*k};
+    }
+    l.name=t.text;l.label=2;l.motionBlur=true;
+    var end=Math.min(t["in"]+(t.settle===undefined?6:t.settle),t.out-1);
+    if(end>t["in"]){
+        easePair(l.transform.position,t["in"]/fps,end/fps,[t.at[0],t.at[1]+(t.rise===undefined?48:t.rise)],t.at,21,79);
+        easePair(l.transform.opacity,t["in"]/fps,Math.min(end,t["in"]+3)/fps,0,100,25,72);
+    }else place(l,t.at[0],t.at[1]);
+    if(t.at[0]-rect.width/2<0||t.at[0]+rect.width/2>W||t.at[1]-rect.height/2<0||t.at[1]+rect.height/2>H)
+        log("Review title edge at "+c.name+" / "+t.text);
+}
+function waveform(c,s,len){
+    var l=shape(c,"Envelope",0,len),g=group(l),a=s.wave,step=801/(a.length-1),hScale=W/1080,vScale=H/1920;
+    for(var i=0;i<a.length;i++){
+        var x=i*step,h=Math.max(2,a[i]*96);path(g,[[x,-h],[x,h]],[[0,0],[0,0]],[[0,0],[0,0]],false);
+    }
+    var stroke=g.addProperty("ADBE Vector Graphic - Stroke");
+    stroke.property("ADBE Vector Stroke Color").setValue(rgb(s.accent));
+    stroke.property("ADBE Vector Stroke Width").setValue(Math.min(3.25,step*.75));place(l,105*hScale,1106*vScale);l.transform.scale.setValue([100*hScale,100*vScale]);
+    var pin=rectangle(c,"Playhead",s.attack,s.release,[105*hScale,1106*vScale],[5*hScale,229*vScale],"FFF7E5");
+    pin.transform.position.setValueAtTime(s.attack/fps,[105*hScale,1106*vScale]);
+    pin.transform.position.setValueAtTime(s.release/fps,[906*hScale,1106*vScale]);
+}
+function shot(s,master,shots,art){
+    var len=s.end-s.start,c=comp(s.name,shots,len),lay,l,r,i,t,duration,stem,a;
+    rectangle(c,"Backing",0,len,[W/2,H/2],[W+4,H+4],s.color||"11141C").motionBlur=false;
+    if(s.media){
+        a=asset(s.media,art);check(a.hasVideo&&a.pixelAspect===1,"Verify pixel shape for "+s.media);
+        var first=s.first||0;
+        if(!a.mainSource.isStill)check(a.duration+.0001>=(first+len)/fps,"Insufficient handles in "+s.media);
+        l=c.layers.add(a);l.startTime=-first/fps;trim(l,0,len);l.label=8;
+        if(a.hasAudio)l.audioEnabled=false;
+        var anchor=s.anchor||[a.width/2,a.height/2],xy=s.position||[W/2,H/2],k=s.scale||Math.max(W/a.width,H/a.height)*100;
+        anchored(l,anchor[0],anchor[1]);l.transform.rotation.setValue(s.rotation||0);
+        if(s.to&&len>1)easePair(l.transform.position,0,(len-1)/fps,xy,s.to,29,69);else place(l,xy[0],xy[1]);
+        if(s.to_scale&&len>1)easePair(l.transform.scale,0,(len-1)/fps,[k,k],[s.to_scale,s.to_scale],29,69);else scale(l,k);
+        l.motionBlur=!!(s.to||s.to_scale);
+        if(s.burn){
+            lay=rectangle(c,"Type contrast",0,len,[W/2,H/2],[W+4,H+4],"FFFFFF");lay.motionBlur=false;
+            var ramp=lay.property("ADBE Effect Parade").addProperty("ADBE Ramp");
+            ramp.property(1).setValue([W/2,s.burn[0]]);ramp.property(2).setValue([1,1,1]);
+            ramp.property(3).setValue([W/2,s.burn[1]]);ramp.property(4).setValue([0,0,0]);
+            lay.blendingMode=BlendingMode.MULTIPLY;
+        }
+    }
+    if(s.wave)waveform(c,s,len);
+    var bars=s.bars||[];
+    for(i=0;i<bars.length;i++){
+        r=bars[i];l=rectangle(c,"Ink",r["in"],r.out,r.at,r.size,r.color);
+        l.transform.rotation.setValue(r.angle||0);
+        if(r.multiply)l.blendingMode=BlendingMode.MULTIPLY;
+        if(!r.still&&r.out>r["in"]+1)
+            easePair(l.transform.scale,r["in"]/fps,Math.min(r.out-1,r["in"]+8)/fps,[0.1,100],[100,100],26,71);
+    }
+    for(i=0;s.titles&&i<s.titles.length;i++)setType(c,s.titles[i]);
+    for(i=0;s.marks&&i<s.marks.length;i++)Studio.mark(c,s.marks[i][0],s.marks[i][1]);
+    l=master.layers.add(c);l.startTime=s.start/fps;trim(l,s.start,s.end);
+    Studio.mark(master,s.start,s.name);log("Shot "+s.start+".."+s.end+"  "+s.name+"  layers "+c.numLayers);
+    c.time=0;
+}
+var success=false,message="";
+if(plan.headless)app.beginSuppressDialogs();
+app.beginUndoGroup("Build native edit");
+try{
+    if(!p)p=app.newProject();
+    check(p&&!p.file&&!p.numItems&&!p.dirty,"Use an empty project.");
+    var filmDir=p.items.addFolder("01    Master"),shots=p.items.addFolder("02    Shots");
+    var art=p.items.addFolder("03    Plates"),sound=p.items.addFolder("04    Mix");
+    var master=comp(plan.title,filmDir,n),i;
+    for(i=0;i<plan.shots.length;i++)shot(plan.shots[i],master,shots,art);
+    for(i=0;plan.audio&&i<plan.audio.length;i++){
+        var src=asset(plan.audio[i],sound);
+        check(src.hasAudio&&Math.abs(src.duration-n/fps)<.5/fps,"Check length for "+plan.audio[i]);
+        var s=master.layers.add(src);s.startTime=0;trim(s,0,n);s.audioEnabled=true;s.label=9+i%5;
+    }
+    master.workAreaStart=0;master.workAreaDuration=n/fps;master.time=0;
+    try{master.openInViewer()}catch(viewException){}
+    check(!dst.exists,"Output appeared during build.");
+    p.save(dst);log("SAVED "+dst.name+"  links "+links+"  frames "+n);success=true;
+}catch(e){message="BUILD ERROR "+e.toString()+" line "+e.line;log(message)}
+app.endUndoGroup();logFile.close();
+if(plan.headless){
+    app.endSuppressDialogs(false);
+    if(app.project===p){
+        p.close(CloseOptions.DO_NOT_SAVE_CHANGES);
+        app.quit();
+    }
+}else if(!success)alert(message);

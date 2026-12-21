@@ -1,0 +1,4 @@
+interface:
+  display_name: "Creative Editing"
+  short_description: "Direct the feeling, movement and flow of a whole cut"
+  default_prompt: "Use $studio-editing to design a sequence with a clear emotional turn, motivated movement, complementary sources and a payoff."

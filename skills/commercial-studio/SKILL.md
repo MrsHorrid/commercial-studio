@@ -1,52 +1,44 @@
 ---
 name: commercial-studio
-description: Direct, produce, compare or critique original commercials, launch films and product demos. Use for concepts, scripts, storyboards, shot design, After Effects editing, generated footage, voice, score and delivery checks. Match the requested stage and available tools.
+description: Direct, produce, edit or critique original commercials, demos, editorial shorts and source-led films. Use for complete video projects, shot planning and handoffs across footage research, Blender, voice editing, After Effects, sound and delivery. Match the requested stage and tools.
 license: MIT
 metadata:
-  version: "3.0.0"
+  version: "4.0.0"
 ---
 
 # Commercial Studio
 
-Start with the most important thing the viewer will **see change**. Work backward from the shot that makes it believable. A reference can suggest how to make a point. The new subject supplies the point.
+Start with the experience of watching the whole film. What should we feel, expect and discover? What would make us care? Choose which image earns the next one and what sound or movement brings us there.
 
-## Understand the assignment
+## First action
 
-- Identify the audience, intended action, placement, length, shape, available evidence and requested outcome. Use supplied files and prior decisions. Ask only for a missing choice that changes the work. State sensible assumptions about the rest.
-- A request for an assessment ends with a verdict. A pitch ends with a shootable idea. For a film, make and verify the actual deliverables wherever the tools allow. Never state that a take was generated, watched or approved based on a prompt, transcript or thumbnail alone.
-- Respect the specified editor and providers. When nothing is specified and the tools are available, use After Effects for the primary edit, Kling for difficult filmed actions, ElevenLabs for directed performance and music, and Blender for precise spatial mechanics. Choose the simplest adequate production path for the brief.
-- Check existing assets, tools and spend limits before ordering footage or sound. Use authorized services within the agreed job and budget. Track pending jobs before retrying. Keep private material local unless an upload is authorized. Generating a film and publishing it are separate decisions.
-- In a text-only session, give the best usable work at this stage. For a production request, deliver timed shots, exact copy, source needs, generation directions, sound cues and a continuation brief. Say which operations still require production tools. See [moving between models](references/handoff.md).
+Read the user's latest instruction together with earlier decisions. Identify the requested output, stage, audience, format, language, supplied material, required tools, budget and permission to share. Inspect usable files before asking questions. If a choice is reversible and small, make it and disclose it. A remake starts a new timeline. A request for critique or a plan ends before production.
 
-## Make the product necessary
+**For a whole film, read [Creative editing](edit/lesson.md) first.** Choose a point of view and an emotional turn that changes at least three decisions about the material, lens, order or sound. Hunt for the missing action, human detail, original proof and consequence. Watch the real candidates and let a surprising source reshape the idea. If the scene drags, revisit the action and perspective. If the moves feel random, identify what the eye should follow. Give the strongest image a reason to arrive when it does. Use the [worked decisions](edit/casebook.md) for a concrete example or [rehearse an alternative](edit/rehearsal.md) on your own material.
 
-Write three short lines in the viewer’s language. What can I decide before the product appears? What do I learn, see or gain from it? What can I do afterward?
+**For production, do the work.** Follow the [production sequence](references/run.md). Screen the complete rough edit, make a real alternative for the weakest passage and choose by feel and clarity before polishing. Carry the result through playback and handoff. Keep a short working record outside this folder. Read one relevant department at a time. For multi-step work with a smaller model, limited context or an upcoming handoff, run `python -B scripts/coach.py start JOB --brief "..." --use sources,voice,blender,ae` from here with the appropriate options. Follow the instruction it prints. Use `next JOB` after a context change or `prompt JOB --out stage.md` to give another model just the current assignment. See [coach commands](references/coach.md). A completed outline alone does not fulfill a request for a playable film.
 
-For a sales film, name the smallest observation that changes the decision. Verify it against a source. Remove the product and its dependent lines on paper. If the ending is equally well justified, change the premise or the claim. A request entered into a tool does not demonstrate its answer. For a fictional product, label a storyboard UI as a concept mockup. Keep live proof open until there is a real operation to inspect. A count establishes frequency. It cannot establish performance.
+| What the job needs | Open this first | Work product |
+| --- | --- | --- |
+| Film feels flat, rushed, generic, static or disconnected. Need the overall arc, source variety or flow | [Creative editing](edit/lesson.md) | Viewer experience, motivated movement, a deliberate reveal and a compared passage |
+| Concept, story, storyboard, shots, transitions or a new aspect ratio | [Direction](direct/lesson.md) | Consequence, timed shot cards, critical frames and a cheaper alternative |
+| Real footage, photos, records, proof, public claims or music | [Sourcing](sources/lesson.md) | Verified asset log, exact select, context, credit and alternate |
+| Multiple takes, performance, original sound, music or mix | [Sound](audio/lesson.md) | Listened selects, dialogue edit, time-locked stems and mix |
+| Mechanical action, a changing object, macro shot or a camera match | [Blender](blender/lesson.md) | Low-cost motion test, inspectable scene, approved plate with handles |
+| Editable compositing, kinetic type, multilingual or portrait edit | [After Effects](after-effects/lesson.md) | Native compositions with named layers, timing markers and source links |
+| Critique, alternatives, finishing or troubleshooting | [Review](review/lesson.md) | Specific verdict, repair and check, or verified player and delivery |
 
-For a brand film, identify a sound, behavior or material specific enough to belong to this brand. Return to it with changed meaning. Try replacing the brand. If nothing else needs to change, the association is weak. Test factual claims separately.
+For generated plates or casting, use the [generation guide](references/shoot.md) after identifying the physical event and the edit point. Respect the requested editor and providers. Given a choice, use After Effects for the edit, Blender for controllable geometry, recorded sources for actual events, Kling for authorized new filmed action and ElevenLabs for authorized performance or music. An existing usable take can outrank a new generation. Track actual spend and pending requests. Keep private materials local unless authorized to share. Keep publication separate.
 
-For open creative briefs, compare distinct mechanisms, such as a changed decision, a physical demonstration and a character’s discovery. Reject the weakest on a specific ground. Preserve an idea the user already chose. See [direction](references/direction.md).
+## Keep the story honest
 
-## Work to the requested depth
+- **Product.** What could the buyer decide before the product appeared? What result became visible? What can they do now? Remove the product on paper. If the same decision still follows equally well, change the demonstration. A search box is evidence of a query. Show the returned result that changes the choice.
+- **Brand.** Identify a behavior, material or sound specific to this brand. Bring it back with changed meaning. Try substituting another name. Rework the association if the scene survives unchanged.
+- **Editorial.** Pair each factual line with the best original evidence. Preserve dates, the scope of the question, the reply and relevant qualifications. Separate the narrator's judgment from the record. Identify depictions made for explanation. Recheck the words after trimming.
+- **Reference.** Observe the whole accessible reference at normal speed, inspect its hardest cut and hear the mix. Report the parts actually examined. Preserve the purpose of a move and design a new image for this brief. Use the [case library](references/library.md) and [comparison guide](references/review.md).
 
-1. **Watch or study.** For a critique, use [review](references/review.md). For a reference, inspect it independently. Track the eye, action, sound and newly learned fact at the hardest moments. Separate observation from inference. Find a transferable decision and a failure case in the [case library](references/library.md). Retain the function while inventing a new image, script and movement.
-2. **Board the consequence.** Put the opening, busiest evidence and payoff beside each other at delivery size. Pick one object, gesture or phrase that connects them. Specify typography, light, surfaces, a reason for the camera to move and one change in the music. Plan the voice-free spans. See [a worked production and alternate cuts](references/on-set.md).
-3. **Design the join on both sides.** Record the last outgoing and first incoming positions, sizes, direction, velocity, light and sound. Leave the necessary handles. Compare the ambitious move against the direct cut. Fix a bad intersection in the source scene and a timing problem in the edit. See [shot design and generation](references/shoot.md).
-4. **Make the rough edit.** Use the cheapest material that can disprove the idea. Play the whole sequence normally, watch muted, then listen without picture. The key discovery must survive. If the buyer remembers the prop but misses the product, revise the evidence and its placement before adding polish.
-5. **Revise by comparison.** Change the most consequential weakness and compare with the previous cut in context. Keep the stronger version. In a reference comparison, pair equivalent moments at their own timestamps and speeds. Distinguish self-review, model critique and human responses.
-6. **Finish.** Reopen the actual project, inspect links and font substitutions, decode picture and sound, play the exported file at the intended size, test captions and check the final frame. A technical pass cannot grade the idea. Report the strongest limitation, actual credits spent if applicable, and what remains editable.
+## When tools or context are limited
 
-Scale the paperwork to the job. For a full production use the [production record](references/production.md) and [editorial workflow](references/workflow.md). Use new output paths outside this skill folder. Preserve prior versions and original media.
+Use the [handoff guide](references/handoff.md). Do the parts that can be completed. Report the difference between selected, generated, rendered, decoded and actually viewed. In text-only work return timed instructions, exact lines, asset needs, measurable staging and the next practical action. Do not invent footage, permissions, a live demonstration, a paid run or viewer responses.
 
-## Load only what you need
-
-| Job | Working resource |
-| --- | --- |
-| Stage, match and reject plates | [Camera and Blender](camera/guide.md) · [Kling and voice prompts](references/shoot.md) |
-| Build editable titles, tracked transitions and a held image that resumes | [After Effects](after-effects/guide.md) · [Native example and recipes](after-effects/recipes.md) |
-| Cast, audition, arrange and mix | [Sound direction](audio/guide.md) |
-| Plan, check claims, compare edits or turn notes into markers | [Local commands](references/workflow.md) · [Fictional concept](assets/pitch.json) |
-| Validate an export and make a local player | [Delivery](references/delivery.md) |
-
-Run `python -B scripts/studio.py --help` from this directory for local planning commands. Python is optional for creative direction. The helpers do not contact providers, make purchases or post media.
+To compare two models on identical original inputs, use [the five-second KITE drill](references/trial.md). For a worked production use [The Last Note](references/lab.md) for a vertical sound edit or [Sunfold](after-effects/recipes.md) for a native launch film. Use the [planning and comparison tools](references/workflow.md) or [extended production record](references/production.md) when they help. Keep original media, rejected versions, deliverables and the reusable skill separate.

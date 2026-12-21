@@ -1,0 +1,4 @@
+interface:
+  display_name: "After Effects Assembly"
+  short_description: "Build, render and inspect a layered After Effects edit"
+  default_prompt: "Use $studio-after-effects to build the native timeline from my media and verify the saved project and render."

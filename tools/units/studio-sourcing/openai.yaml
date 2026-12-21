@@ -1,0 +1,4 @@
+interface:
+  display_name: "Footage Research"
+  short_description: "Find and verify footage, photos, documents and sound"
+  default_prompt: "Use $studio-sourcing to find and verify the exact moments for my film and hand off the strongest selects."

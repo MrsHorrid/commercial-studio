@@ -1,0 +1,93 @@
+{
+  "title": "Keep Both Ends",
+  "width": 1080,
+  "height": 1920,
+  "fps": 25,
+  "frames": 75,
+  "shots": [
+    {
+      "name": "01 Take",
+      "start": 0,
+      "end": 36,
+      "color": "111A1F",
+      "titles": [
+        {
+          "text": "Both ends",
+          "in": 0,
+          "out": 36,
+          "at": [
+            495,
+            733
+          ],
+          "size": 180,
+          "max": 807,
+          "color": "FFFCF0",
+          "font": "Arial-BoldMT"
+        },
+        {
+          "text": "matter.",
+          "in": 6,
+          "out": 36,
+          "at": [
+            495,
+            933
+          ],
+          "size": 222,
+          "max": 806,
+          "color": "FF7F3E",
+          "font": "TimesNewRomanPS-BoldMT"
+        }
+      ],
+      "bars": [
+        {
+          "in": 10,
+          "out": 36,
+          "at": [
+            495,
+            1094
+          ],
+          "size": [
+            807,
+            11
+          ],
+          "color": "FF7F3E"
+        }
+      ],
+      "marks": [
+        [
+          12,
+          "Both words are stable"
+        ]
+      ]
+    },
+    {
+      "name": "02 Check",
+      "start": 36,
+      "end": 75,
+      "color": "E8E1CF",
+      "titles": [
+        {
+          "text": "Listen back.",
+          "in": 0,
+          "out": 39,
+          "at": [
+            494,
+            894
+          ],
+          "size": 172,
+          "max": 790,
+          "color": "101821",
+          "font": "Arial-BoldMT",
+          "rise": -42
+        }
+      ],
+      "marks": [
+        [
+          7,
+          "Check the last sound"
+        ]
+      ]
+    }
+  ],
+  "audio": []
+}

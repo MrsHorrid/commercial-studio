@@ -1,0 +1,178 @@
+// This script is embedded in a named build next to the Plates and Sound folders.
+var job=File($.fileName).parent,p=app.project,projectFile=new File(job.fsName+"/"+plan.out+".aep");
+var debug=new File(job.fsName+"/"+plan.out+".log");
+if(projectFile.exists||debug.exists||(p&&(p.file||p.numItems||p.dirty))){
+    if(!plan.isolated)alert("Preserved the existing edit. Use a blank project and fresh version name.");
+    return;
+}
+debug.encoding="UTF-8";
+if(!debug.open("w"))return;
+var W=1080,H=1920,F=25,total=450,media={},plateDir,soundDir,assemblyDir,filmDir,titleDir;
+function log(s){debug.writeln(s)}
+function need(q,s){if(!q)throw Error(s)}
+function col(c){return [parseInt(c.substring(0,2),16)/255,parseInt(c.substring(2,4),16)/255,parseInt(c.substring(4,6),16)/255]}
+function times(l,a,b){l.inPoint=a/F;l.outPoint=b/F;return l}
+function comp(label,len,parent){
+    var c=p.items.addComp(label,W,H,1,len/F,F);
+    c.motionBlur=true;c.shutterAngle=155;c.shutterPhase=-77;c.motionBlurSamplesPerFrame=12;c.parentFolder=parent;c.time=0;return c;
+}
+function src(key,parent){
+    if(media[key])return media[key];
+    var file=new File(job.fsName+"/"+key);need(file.exists,"Missing "+key);
+    var io=new ImportOptions(file);io.sequence=false;
+    if(io.canImportAs(ImportAsType.FOOTAGE))io.importAs=ImportAsType.FOOTAGE;
+    var item=p.importFile(io);item.parentFolder=parent;media[key]=item;
+    log("LINKED "+key+"    "+item.width+" x "+item.height+"   "+item.duration);
+    return item;
+}
+function mark(c,t,title){c.markerProperty.setValueAtTime(t/F,new MarkerValue(title))}
+function alpha(layer,keys){
+    for(var j=0;j<keys.length;j++)layer.transform.opacity.setValueAtTime(keys[j][0]/F,keys[j][1]);
+}
+function solid(c,key,rgb){
+    var s=c.layers.addSolid(col(rgb),key,W,H,1,c.duration);s.source.parentFolder=plateDir;
+    return s;
+}
+function falloff(c,start,stop,opacity){
+    var l=solid(c,"Lower field","000000"),fx=l.property("ADBE Effect Parade").addProperty("ADBE Ramp");
+    fx.property(1).setValue([540,start]);fx.property(2).setValue([1,1,1]);fx.property(3).setValue([540,stop]);fx.property(4).setValue(col("031226"));
+    l.blendingMode=BlendingMode.MULTIPLY;l.transform.opacity.setValue(opacity);return l;
+}
+function finish(c,layer,item){
+    var bloom=layer.duplicate();bloom.name="Lens diffusion";bloom.blendingMode=BlendingMode.SCREEN;
+    var g=bloom.property("ADBE Effect Parade").addProperty("ADBE Gaussian Blur 2");
+    g.property(1).setValue(item==="summit"||item==="morning"?59:31);
+    g.property(3).setValue(1);
+    bloom.transform.opacity.setValue(item==="night"?6:item==="berth"?9:11);
+    var shadow=solid(c,"Optical edge","051020"),mask=shadow.property("ADBE Mask Parade").addProperty("ADBE Mask Atom");
+    var shape=new Shape();
+    shape.closed=true;
+    shape.vertices=[[540,6],[1052,957],[540,1911],[28,957]];
+    shape.inTangents=[[-311,0],[0,-595],[311,0],[0,595]];
+    shape.outTangents=[[311,0],[0,595],[-311,0],[0,-595]];
+    mask.property("ADBE Mask Shape").setValue(shape);
+    mask.maskMode=MaskMode.SUBTRACT;mask.property("ADBE Mask Feather").setValue([420,420]);
+    shadow.blendingMode=BlendingMode.MULTIPLY;shadow.transform.opacity.setValue(23);
+}
+function scene(c,arr,label,what,folder,j){
+    var a=arr[0],b=arr[1],name=arr[2],first=arr[3]-1,len=b-a;
+    var desc=plan.names[name],sec=comp(label+" / "+(j+1)+"    "+desc,len,folder);
+    if(name==="brand"){
+        solid(sec,"Night enamel","0E2333");
+    }else{
+        var footage=src("Plates/"+name+".mov",plateDir);
+        need(Math.round(footage.duration*F)>=first+len,"Insufficient frames in "+name);
+        need(footage.width===W&&footage.height===H&&Math.abs(footage.frameRate-F)<.001,"Wrong plate "+name);
+        var l=sec.layers.add(footage);l.startTime=-first/F;times(l,0,len);
+        l.name=desc+"  /  label "+(first+1);l.label=9;
+        finish(sec,l,name);
+    }
+    var piece=c.layers.add(sec);piece.startTime=a/F;times(piece,a,b);piece.name=desc;
+    mark(c,a,desc);log(label+"  "+a+".."+b+"  "+name+" sources "+(first+1)+".."+(first+len));
+    var cues={ticket:[[35,"Punch"],[49,"Open circle"]],clock:[[19,"Minute"]],berth:[[63,"Reading lamp out"],[86,"Drape"]],alarm:[[27,"Morning"]],morning:[[27,"First peak"]],summit:[[12,"Clear the tree"]]};
+    if(cues[name])for(var i=0;i<cues[name].length;i++){
+        var pt=cues[name][i][0]-first-1;
+        if(pt>=0&&pt<len)mark(sec,pt,cues[name][i][1]);
+    }
+}
+function type(c,words,font,size,x,y,w,hue,tracking){
+    var l=c.layers.addText(words),q=l.property("ADBE Text Properties").property("ADBE Text Document"),d=q.value;
+    d.resetCharStyle();d.resetParagraphStyle();d.text=words;d.font=font;d.fontSize=size;d.fillColor=col(hue);
+    d.applyFill=true;d.applyStroke=false;d.tracking=tracking;d.fauxItalic=false;d.fauxBold=false;
+    d.justification=ParagraphJustification.CENTER_JUSTIFY;
+    q.setValue(d);
+    var b=l.sourceRectAtTime(0,false),scale=Math.min(1,w/b.width);
+    l.transform.anchorPoint.setValue([b.left+b.width/2,b.top+b.height/2]);
+    l.transform.scale.setValue([scale*100,scale*100]);l.transform.position.setValue([x,y]);
+    l.name=words;l.motionBlur=true;l.label=2;
+    log("TYPE "+words+"    "+q.value.font+"   "+Math.round(b.width*scale)+" x "+Math.round(b.height*scale)+" @ "+x+","+y);
+    return l;
+}
+function arrive(l,offset,height,dx,steps){
+    var v=l.transform.position.value;
+    for(var i=0;i<=steps;i++){
+        var q=i/steps, left=Math.pow(1-q,3);
+        l.transform.position.setValueAtTime((offset+i)/F,[v[0]+left*dx,v[1]+left*height]);
+    }
+    alpha(l,[[offset,0],[offset+Math.min(steps,6),100]]);
+}
+function shadeLine(c,key,start,a,b){
+    // Multiply in the master. A gradient inside a transparent type comp would turn white over the sky.
+    var matte=falloff(c,start,start+478,72);
+    times(matte,a,b);
+    if(key!=="brand")alpha(matte,[[a,0],[a+6,64],[b-6,64],[b-1,0]]);
+    else alpha(matte,[[a,0],[a+12,62]]);
+}
+function symbol(c,x,y){
+    var o=c.layers.addShape();o.name="Wing and star";o.transform.anchorPoint.setValue([0,0]);
+    o.transform.position.setValue([x,y]);
+    var paths=[
+        [[-98,-21],[-24,-19],[0,2],[24,-19],[98,-21],[74,-7],[33,-7],[0,26],[-33,-7],[-74,-7]],
+        [[37,-1],[68,-1],[53,8],[27,8]],[[-37,-1],[-68,-1],[-53,8],[-27,8]],
+        [[0,-38],[5,-24],[19,-20],[5,-16],[0,-2],[-5,-16],[-19,-20],[-5,-24]]
+    ];
+    var tr=o.property("ADBE Root Vectors Group").addProperty("ADBE Vector Group").property("ADBE Vectors Group");
+    for(var j=0;j<paths.length;j++){
+        var shape=new Shape();shape.vertices=paths[j];shape.closed=true;
+        tr.addProperty("ADBE Vector Shape - Group").property("ADBE Vector Shape").setValue(shape);
+    }
+    tr.addProperty("ADBE Vector Graphic - Fill").property("ADBE Vector Fill Color").setValue(col("FFCC83"));
+    o.transform.scale.setValue([121,121]);o.motionBlur=true;return o;
+}
+function lettering(c,label,j,timespec){
+    var a=timespec[0],b=timespec[1],len=b-a,cy=timespec[2],live=label==="B";
+    var card=comp(label+"    /    "+["City","Alps","Nightjar"][j],len,titleDir),l,m,x=521;
+    if(j<2){
+        shadeLine(c,"line",cy-452,a,b);
+        l=type(card,j===0?"Fall asleep":"Wake up","Georgia",126,x,cy-74,808,"FFF3D6",0);
+        m=type(card,j===0?"in the city.":"in the Alps.","Georgia-Italic",142,x,cy+78,836,"FFDA99",0);
+        arrive(l,0,live?21:12,0,live?8:6);
+        arrive(m,live?3:1,live?30:12,0,live?10:6);
+        alpha(l,[[len-6,100],[len-1,0]]);alpha(m,[[len-6,100],[len-1,0]]);
+    }else{
+        if(live)shadeLine(c,"brand",cy-431,a,b);
+        x=524;
+        var o=symbol(card,x,cy-161);
+        l=type(card,"Nightjar","Georgia-Bold",182,x,cy-14,866,"FFF1D1",-10);
+        m=type(card,"BOOK A BERTH","Arial-BoldMT",39,x,cy+155,687,"FFDB9F",184);
+        arrive(o,0,live?39:11,0,11);arrive(l,3,live?28:13,0,11);arrive(m,10,11,0,9);
+    }
+    var put=c.layers.add(card);put.startTime=a/F;times(put,a,b);put.label=5;
+}
+function build(label){
+    var c=comp("Nightjar "+label,450,filmDir),rows=plan.edits[label],i,j;
+    var folder=p.items.addFolder("Scenes "+label);folder.parentFolder=assemblyDir;
+    for(i=0;i<rows.length;i++)scene(c,rows[i],label,plan,folder,i);
+    for(j=0;j<3;j++)lettering(c,label,j,plan.words[label][j]);
+    var stems=["Music","World","Close"];
+    for(i=0;i<3;i++){
+        var audio=src("Sound/"+label+"/"+stems[i]+".wav",soundDir);
+        need(audio.hasAudio&&Math.abs(audio.duration-18)<.01,"Stem mismatch");
+        var s=c.layers.add(audio);s.startTime=0;times(s,0,450);
+        s.label=9+i;s.name=stems[i];s.audioEnabled=true;
+    }
+    c.workAreaStart=0;c.workAreaDuration=18;c.time=0;
+    return c;
+}
+var ok=false,message="";
+if(plan.isolated)app.beginSuppressDialogs();
+app.beginUndoGroup("Nightjar");
+try{
+    if(!p)p=app.newProject();
+    need(p&&!p.file&&!p.numItems&&!p.dirty,"Use an empty project");
+    p.bitsPerChannel=16;
+    filmDir=p.items.addFolder("01    Films");
+    assemblyDir=p.items.addFolder("02    Scenes");
+    titleDir=p.items.addFolder("03    Type");
+    plateDir=p.items.addFolder("04    Picture");
+    soundDir=p.items.addFolder("05    Sound");
+    var A=build("A"),B=build("B");
+    try{B.openInViewer()}catch(ignore){}
+    need(!projectFile.exists,"A file appeared. Use a new version");
+    p.save(projectFile);log("SAVED "+projectFile.name+"    2 masters   450 frames each");ok=true;
+}catch(e){message="ERROR "+e.toString()+" at line "+e.line;log(message)}
+app.endUndoGroup();debug.close();
+if(plan.isolated){
+    app.endSuppressDialogs(false);
+    if(app.project===p){p.close(CloseOptions.DO_NOT_SAVE_CHANGES);app.quit()}
+}else if(!ok)alert(message);

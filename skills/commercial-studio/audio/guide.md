@@ -55,6 +55,8 @@ Write each turn as **event → foreground sound → release**. For example, a pr
 
 ## Inspect existing files
 
+Only pass `--split` when you also give `--voice` an isolated recording. Use `--cue` to check an effect, music attack or other event without voice.
+
 Use Python 3.10+, NumPy, FFmpeg with the ebur128 filter and ffprobe on PATH. These commands run from this folder. Replace filenames and seconds with the actual sources and events. The tool decodes the first audio track in memory, writes no media, and refuses to overwrite JSON. Omit `--out` to print the report.
 
 ```text

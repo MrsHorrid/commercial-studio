@@ -1,4 +1,4 @@
 interface:
   display_name: "Commercial Studio"
-  short_description: "Direct, edit and test original commercials and launch films"
-  default_prompt: "Use $commercial-studio to turn my brief or current cut into a commercial, make the product change the ending, and verify the requested deliverables."
+  short_description: "Direct and finish commercials and editorial shorts"
+  default_prompt: "Use $commercial-studio to produce my film in the requested format, source the evidence, and verify playback."

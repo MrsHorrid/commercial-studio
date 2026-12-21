@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender Shot Workshop"
+  short_description: "Stage and test physical inserts in Blender"
+  default_prompt: "Use $studio-blender to stage the object, test contact and focus, and render an editable insert."
